@@ -1,0 +1,20 @@
+fileFormatVersion: 2
+guid: 188165f51dcdc9545a5e6d803c80c6de
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - m_VisualTreeAsset: {fileID: 9197481963319205126, guid: bb62786c0783547478dc51dca2a1ec35,
+      type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 315402
+  packageName: ESave Pro (Save System)
+  packageVersion: 1.3.0
+  assetPath: Assets/StylishEsper/ESave/Scripts/Editor/SaveBrowserEditorWindow.cs
+  uploadId: 780198

@@ -1,0 +1,88 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: EventChannels
+  m_EditorClassIdentifier: 
+  m_GroupName: EventChannels
+  m_GUID: 962f7578b7d46f64f80eae45b51fe652
+  m_SerializeEntries:
+  - m_GUID: 08aed7c8e93fed94cad0d79050d0b4e9
+    m_Address: Assets/Shared/CrossChannels/Instances/PlaySoundChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 23f6d6ecea7663c49b3f34676051b692
+    m_Address: Assets/Shared/CrossChannels/Instances/Data Requests/RequestDataUserId_ChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3bd04ed4dbba65e4da79768dd26bdb8b
+    m_Address: Assets/Shared/CrossChannels/Instances/NavigateToChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3e3baefb1df4e8f4cb7fa4837ab28751
+    m_Address: Assets/Shared/CrossChannels/Instances/Data Requests/RequestDataTime_ChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4b683ec0c9079d840abb7dbff3eab089
+    m_Address: Assets/Shared/CrossChannels/Instances/ModalOpenChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5d623bb41c75288459111dea09416968
+    m_Address: Assets/Shared/CrossChannels/Instances/LoadingEndChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 603303cc2bd594a45b871e8740116eff
+    m_Address: Assets/Shared/CrossChannels/Instances/SwitchToChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 873567c2b0262dc488f65948fd9b792c
+    m_Address: Assets/Shared/CrossChannels/Instances/ResetAppChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9fbe29a1f63ab224f90adcbafe79b303
+    m_Address: Assets/Shared/CrossChannels/Instances/Data Requests/RequestDataAvailLevels_ChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a376c2b899f004a449ce7fd0f95082f7
+    m_Address: Assets/Shared/CrossChannels/Instances/AmDownloadConcept_ChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a6223b30ec972dc45a6d3c9946985a37
+    m_Address: Assets/Shared/CrossChannels/Instances/ModalCloseChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a659aea191468a64ba673a0e41e73dca
+    m_Address: Assets/Shared/CrossChannels/Instances/Data Requests/RequestDataUserProg_ChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f23cee0f42a605a4b819194c5b4c48f2
+    m_Address: Assets/Shared/CrossChannels/Instances/Data Requests/RequestDataCachedProbs_ChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: c1758a1fc8b7b044c8d9888da119fbb0, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 8832a66e9eadc9540be1364d57fe525f, type: 2}
+    - {fileID: 11400000, guid: 2a613598cd08f6b40911bf716826a862, type: 2}

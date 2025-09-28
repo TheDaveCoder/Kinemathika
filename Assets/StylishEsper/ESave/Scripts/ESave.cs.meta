@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 6f73f87056271fd44beabe69d16156a0
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 315402
+  packageName: ESave Pro (Save System)
+  packageVersion: 1.3.0
+  assetPath: Assets/StylishEsper/ESave/Scripts/ESave.cs
+  uploadId: 780198

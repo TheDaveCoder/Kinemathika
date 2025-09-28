@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: bb62786c0783547478dc51dca2a1ec35
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 13804, guid: 0000000000000000e000000000000000, type: 0}
+AssetOrigin:
+  serializedVersion: 1
+  productId: 315402
+  packageName: ESave Pro (Save System)
+  packageVersion: 1.3.0
+  assetPath: Assets/StylishEsper/ESave/Scripts/Editor/SaveBrowserEditorWindow.uxml
+  uploadId: 780198

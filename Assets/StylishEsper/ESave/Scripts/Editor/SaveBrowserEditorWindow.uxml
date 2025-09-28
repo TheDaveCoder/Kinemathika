@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
+    <Style src="project://database/Assets/StylishEsper/ESave/Scripts/Editor/SaveBrowserEditorWindow.uss?fileID=7433441132597879392&amp;guid=d6a01f5d203e0de41afc18bfdd3d9b69&amp;type=3#SaveBrowserEditorWindow" />
+    <uie:Toolbar style="justify-content: flex-end;">
+        <uie:ToolbarButton text="Refresh" parse-escape-sequences="true" display-tooltip-when-elided="true" name="RefreshButton" style="-unity-text-align: middle-center; left: auto;" />
+    </uie:Toolbar>
+    <ui:ScrollView mode="Horizontal" style="margin-top: 0; margin-right: 0; margin-bottom: 0; margin-left: 0;">
+        <ui:VisualElement name="SaveButtonContent" style="flex-grow: 1; margin-top: 8px; margin-right: 8px; margin-bottom: 8px; margin-left: 8px; flex-direction: row;" />
+    </ui:ScrollView>
+    <ui:ScrollView style="flex-grow: 1; margin-top: 10px;">
+        <ui:VisualElement name="SaveTableContent" style="flex-grow: 1; margin-top: 0; margin-right: 12px; margin-bottom: 0; margin-left: 12px;" />
+    </ui:ScrollView>
+</ui:UXML>

@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
+    <Style src="project://database/Assets/StylishEsper/ESave/Scripts/Editor/ESaveSettingsEditorWindow.uss?fileID=7433441132597879392&amp;guid=80ec0dd82fd79b34f8299c18cb39ce37&amp;type=3#ESaveSettingsEditorWindow" />
+    <uie:Toolbar />
+    <ui:ScrollView>
+        <ui:TextField picking-mode="Ignore" label="Database Name" name="DatabaseNameField" style="margin-top: 4px; margin-bottom: 4px; margin-right: 4px; margin-left: 4px;" />
+        <ui:EnumField label="Debug Log Mode" type="Esper.ESave.Settings.ESaveSettings+DebugLogMode, ESave" name="DebugLogField" style="margin-top: 4px; margin-right: 4px; margin-bottom: 4px; margin-left: 4px;" />
+        <ui:Toggle label="Log Runtime Path" name="LogRuntimePathToggle" style="margin-top: 4px; margin-right: 4px; margin-bottom: 4px; margin-left: 4px;" />
+        <ui:EnumField label="Encryption Method" type="Esper.ESave.Settings.ESaveSettings+EncryptionMethod, ESave" name="EncryptionMethodField" style="margin-top: 4px; margin-right: 4px; margin-bottom: 4px; margin-left: 4px;" />
+        <ui:TextField picking-mode="Ignore" label="AES Key" name="AESKeyField" style="margin-top: 4px; margin-bottom: 4px;" />
+        <ui:Button text="Generate AES Key" parse-escape-sequences="true" display-tooltip-when-elided="true" name="GenerateKeyButton" style="margin-top: 4px; margin-right: 4px; margin-bottom: 8px; margin-left: 4px;" />
+        <ui:EnumField label="Multithread Mode" type="Esper.ESave.Settings.ESaveSettings+MultithreadMode, ESave" name="MultithreadModeField" style="margin-top: 4px; margin-right: 4px; margin-bottom: 4px; margin-left: 4px;" />
+        <ui:Label tabindex="-1" text="Danger Zone" parse-escape-sequences="true" display-tooltip-when-elided="true" style="font-size: 16px; margin-top: 4px; margin-right: 4px; margin-bottom: 4px; margin-left: 4px; -unity-font-style: bold; color: rgb(255, 0, 0);" />
+        <ui:Foldout value="false" text="Options">
+            <ui:Button text="Delete All Saves" parse-escape-sequences="true" display-tooltip-when-elided="true" name="DeleteAllSavesButton" />
+            <ui:Button text="Erase Player Settings" parse-escape-sequences="true" display-tooltip-when-elided="true" name="ErasePlayerSettingsButton" />
+            <ui:Button text="Delete Everything" parse-escape-sequences="true" display-tooltip-when-elided="true" name="DeleteEverythingButton" />
+        </ui:Foldout>
+    </ui:ScrollView>
+</ui:UXML>

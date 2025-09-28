@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Domains
+  m_EditorClassIdentifier: 
+  m_GroupName: Domains
+  m_GUID: a65e6cee0edc1ff418a0668061614ef9
+  m_SerializeEntries:
+  - m_GUID: 77b28240ae300d54e9731a737f9f6c5c
+    m_Address: Assets/Modules/Login/Login.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a15b0ed5cf7ff254b866e42ae16f55f4
+    m_Address: Assets/Modules/Launcher/Launcher.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a3019d303beb92b41b04eb83e5e98d78
+    m_Address: Assets/Modules/PlayMode/PlayMode.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e549e10048e9a394aa0ee57da34b8093
+    m_Address: Assets/Modules/Sample/SampleScene.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: c1758a1fc8b7b044c8d9888da119fbb0, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: a6b09e45e85fa5f449d9c457d7226357, type: 2}
+    - {fileID: 11400000, guid: 3c0aa0ad6418d8043b9eaed8d6cfcab2, type: 2}
