@@ -16,7 +16,7 @@ public class PlayManager : MonoBehaviour
         LevelPanel.SetActive(false);
     }
 
-    public void Destroy()
+    public void OnDestroy()
     {
         playButtonChannel.OnEventRaised -= HandlePlay;
     }

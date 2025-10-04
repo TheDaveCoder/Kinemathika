@@ -23,6 +23,8 @@ public class InitConnector : MonoBehaviour
     [SerializeField] private AssetReferenceT<RequestDataTime_ChannelSO> RdDateTimeChannelRef;
     [SerializeField] private AssetReferenceT<RequestDataUserId_ChannelSO> RdUserIdChannelRef;
     [SerializeField] private AssetReferenceT<RequestDataUserProg_ChannelSO> RdUserProgChannelRef;
+    [Header("Data Save Request")]
+    [SerializeField] private AssetReferenceT<RequestSaveChannelSO> RquestSaveChannelRef;
     [Header("Asset Management")]
     [SerializeField] private AssetReferenceT<AmDownloadConcept_ChannelSO> AmDownloadConceptChannelRef;
 
@@ -39,6 +41,7 @@ public class InitConnector : MonoBehaviour
     public RequestDataUserId_ChannelSO RdUserIdChannel { get; private set; }
     public RequestDataUserProg_ChannelSO RdUserProgChannel { get; private set; }
     public AmDownloadConcept_ChannelSO AmDownloadConceptChannel { get; private set; }
+    public RequestSaveChannelSO RequestSaveChannel { get; private set; }
 
     private AsyncOperationHandle<ModalOpenChannelSO> modalOpenHandle;
     private AsyncOperationHandle<ModalCloseChannelSO> modalCloseHandle;
@@ -53,6 +56,7 @@ public class InitConnector : MonoBehaviour
     private AsyncOperationHandle<RequestDataUserId_ChannelSO> RdUserIdHandle;
     private AsyncOperationHandle<RequestDataUserProg_ChannelSO> RdUserProgHandle;
     private AsyncOperationHandle<AmDownloadConcept_ChannelSO> AmDownloadConceptHandle;
+    private AsyncOperationHandle<RequestSaveChannelSO> RequestSaveHandle;
 
     private async void Awake()
     {
@@ -69,6 +73,7 @@ public class InitConnector : MonoBehaviour
         (RdUserIdChannel, RdUserIdHandle) = await LoadChannel(RdUserIdChannelRef);
         (RdUserProgChannel, RdUserProgHandle) = await LoadChannel(RdUserProgChannelRef);
         (AmDownloadConceptChannel, AmDownloadConceptHandle) = await LoadChannel(AmDownloadConceptChannelRef);
+        (RequestSaveChannel, RequestSaveHandle) = await LoadChannel(RquestSaveChannelRef);
 
         // Notify systems here that channels are ready
         foreach (Transform child in transform)
@@ -105,6 +110,7 @@ public class InitConnector : MonoBehaviour
         if (RdUserIdHandle.IsValid()) Addressables.Release(RdUserIdHandle);
         if (RdUserProgHandle.IsValid()) Addressables.Release(RdUserProgHandle);
         if (AmDownloadConceptHandle.IsValid()) Addressables.Release(AmDownloadConceptHandle);
+        if (RequestSaveHandle.IsValid()) Addressables.Release(RequestSaveHandle);
     }
 
     public void ClearSubscriptions()
@@ -129,6 +135,7 @@ public class InitConnector : MonoBehaviour
             RdUserIdChannel.OnEventRaised = null;
             RdUserProgChannel.OnEventRaised = null;
             AmDownloadConceptChannel.OnEventRaised = null;
+            RequestSaveChannel.OnEventRaised = null;
         }
     }
 }

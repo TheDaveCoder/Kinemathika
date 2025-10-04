@@ -20,6 +20,8 @@ public class NavigationSystem : MonoBehaviour
 
     private Dictionary<string, AssetReference> sceneLookup = new Dictionary<string, AssetReference>();
     private Dictionary<string, AsyncOperationHandle<SceneInstance>> loadedScenes;
+    [Header("Event Systems")]
+    [SerializeField] private GameObject cameraEventSystem;
 
 
     private void Awake()
@@ -63,6 +65,14 @@ public class NavigationSystem : MonoBehaviour
         {
             Debug.LogError($"No scene mapped for key: {payload.key}");
             return;
+        }
+        if (payload.key == "playmode" && payload.previousKey == "home")
+        {
+            cameraEventSystem.SetActive(false);
+        }
+        else if (payload.key == "home" && payload.previousKey == "playmode")
+        {
+            cameraEventSystem.SetActive(true);
         }
         loadingScreen.Show();
         StartCoroutine(SwitchSceneRoutine(payload));

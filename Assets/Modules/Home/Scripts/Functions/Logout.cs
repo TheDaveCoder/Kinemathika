@@ -14,6 +14,9 @@ public class Logout : MonoBehaviour
         PlayerPrefs.DeleteKey("sb_user_id");
         PlayerPrefs.DeleteKey("sb_school_id");
         PlayerPrefs.DeleteKey("sb_class_id");
+        PlayerPrefs.DeleteKey("sb_teacher_in_charge_id");
+        PlayerPrefs.DeleteKey("playmode-available");
+        PlayerPrefs.DeleteKey("is-setup");
         PlayerPrefs.Save();
         // Navigate
         _initConnector.ResetAppChannel.RaiseEvent();

@@ -15,19 +15,18 @@ public class UserProgress
     public string user_id { get; set; } = "";
     public string concept_id { get; set; } = "";
     public string completed_problems { get; set; } = "";
-    public DateTime last_updated { get; set; }
+    public DateTimeOffset last_updated { get; set; }
 }
 
 [Serializable]
 public class ProblemSession
 {
-    public string session_id;
     public string user_id;
     public string problem_id;
     public string concept_id;
     public string worksheet_id;
-    public DateTime started_at;
-    public DateTime ended_at;
+    public DateTimeOffset started_at;
+    public DateTimeOffset ended_at;
     public string ended_status;
     public bool first_attempt_correct;
     public int attempts_to_correct;
@@ -63,5 +62,5 @@ public class ClassInfo
     public string teacher_in_charge_id;
     public string class_name;
     public bool is_archived;
-    public DateTime created_at;
+    public DateTimeOffset created_at;
 }

@@ -6,19 +6,21 @@ using Esper.ESave;
 using System.Threading.Tasks;
 using System.Linq;
 using Esper.ESave.Threading;
+using Unity.VisualScripting;
 
 public class UserDataManager : MonoBehaviour
 {
-    [SerializeField] private InitConnector initConnector;
-    private string userId;
-    private SaveState loadedState;
+    [SerializeField] private InitConnector _initConnector;
+    private string _userId;
+    private SaveState _loadedState;
 
     private void OnEnable()
     {
         // Subscribe to requests
-        initConnector.RdUserIdChannel.OnEventRaised += GetUserId;
-        initConnector.RdAvailableLevelsChannel.OnEventRaised += GetAvailableLevels;
-        initConnector.RdUserProgChannel.OnEventRaised += GetUserProgresses;
+        _initConnector.RdUserIdChannel.OnEventRaised += GetUserId;
+        _initConnector.RdAvailableLevelsChannel.OnEventRaised += GetAvailableLevels;
+        _initConnector.RdUserProgChannel.OnEventRaised += GetUserProgresses;
+        _initConnector.RequestSaveChannel.OnEventRaised += SaveAttempt;
 
         // Start coroutine that waits until ESave is initialized
         StartCoroutine(WaitForESaveInit());
@@ -54,9 +56,9 @@ public class UserDataManager : MonoBehaviour
                     Debug.Log("User save found");
                     var loadHandle = ESave.Load(save);
                     await loadHandle.task;
-                    loadedState = loadHandle.Result;
+                    _loadedState = loadHandle.Result;
                     Debug.Log("Active Save State: " + SaveState.active);
-                    var op = loadedState.GetData<string>("userId");
+                    var op = _loadedState.GetData<string>("userId");
                     await op.task;
                     Debug.Log($"Savestate Id: {op.Result}");
                     return;
@@ -86,9 +88,9 @@ public class UserDataManager : MonoBehaviour
         var newSave = saveCreationOp.Result;
         var loadHandle = ESave.Load(newSave);
         await loadHandle.task;
-        loadedState = loadHandle.Result;
+        _loadedState = loadHandle.Result;
 
-        var addOperation = loadedState.AddData(
+        var addOperation = _loadedState.AddData(
             ("userId", userId),
             ("userProgress", new List<UserProgress>()),
             ("cachedProblems", new List<ProblemSession>()),
@@ -106,7 +108,7 @@ public class UserDataManager : MonoBehaviour
     // ----------------------------------------------
     private async Task<T> GetData<T>(string dataId)
     {
-        var loadHandle = loadedState.GetData<T>(dataId);
+        var loadHandle = _loadedState.GetData<T>(dataId);
         await loadHandle.task;
         Debug.Log("Done loading: " + loadHandle.Result);
         if (loadHandle.state == SaveOperation<T>.State.Failed)
@@ -165,6 +167,68 @@ public class UserDataManager : MonoBehaviour
         }
     }
 
+    private async void SaveAttempt(SaveAttemptPl saveAttemptPl)
+    {
+        await SaveUserAttempt(saveAttemptPl.UserAttempt);
+        await SaveUserProgress(saveAttemptPl.ConceptId, saveAttemptPl.ProblemId);
+        await ESave.Save(_loadedState).task;
+        saveAttemptPl.OnResponse?.Invoke();
+    }
+
+    private async Task SaveUserAttempt(ProblemSession newProblemSession)
+    {
+        // Update save attempt
+        var userAttempts = await GetData<List<ProblemSession>>("cachedProblems");
+        userAttempts.Add(newProblemSession);
+        var updateAttemptsOp = _loadedState.AddData(("cachedProblems", userAttempts));
+        await updateAttemptsOp.task;
+        // Update timestamp
+        var updateTsOp = _loadedState.AddData(("timestamp", DateTime.UtcNow));
+        await updateTsOp.task;
+        // Attempt upload
+        _ = UploadCachedAttempts();
+    }
+
+    private async Task SaveUserProgress(string conceptId, string problemId)
+    {
+        // Modify user progress
+        Debug.Log("User Data Manager: Attempting to save user progress...");
+        var userProgresses = await GetData<List<UserProgress>>("userProgress");
+        var currentUserProg = userProgresses.Find(p => p.concept_id == conceptId);
+        if (currentUserProg != null)
+        {
+            var completedProblems = new List<string>();
+            if (!string.IsNullOrEmpty(currentUserProg.completed_problems))
+            {
+                completedProblems = currentUserProg.completed_problems.Split(", ").ToList();
+            }
+            // Check if problemId already exists to avoid duplicates
+            if (!completedProblems.Contains(problemId))
+            {
+                completedProblems.Add(problemId);
+                Debug.Log("User Data Manager: New problem completed: " + string.Join(", ", completedProblems));
+                currentUserProg.completed_problems = string.Join(", ", completedProblems);
+                currentUserProg.last_updated = DateTime.UtcNow;
+            }
+        }
+        // replace current user progress in userProgresses with currentUserProg
+        int index = userProgresses.FindIndex(p => p.concept_id == conceptId);
+        if (index != -1)
+        {
+            Debug.Log("User Data Manager: Replacing saved user progress for given concept...");
+            userProgresses[index] = currentUserProg;
+        }
+        // Update user progress
+        Debug.Log("User Data Manager: Saving changes to user progress...");
+        var updateProgOp = _loadedState.AddData(("userProgress", userProgresses));
+        await updateProgOp.task;
+        // Update timestamp
+        var updateTsOp = _loadedState.AddData(("timestamp", DateTime.UtcNow));
+        await updateTsOp.task;
+        // Attempt upload
+        _ = SyncUserProgress();
+    }
+
 
     // Utils
     // ----------------------------------------------
@@ -175,9 +239,9 @@ public class UserDataManager : MonoBehaviour
 
     private async void InitializeUserSave()
     {
-        userId = PlayerPrefs.GetString("sb_user_id", null);
+        _userId = PlayerPrefs.GetString("sb_user_id", null);
 
-        if (string.IsNullOrEmpty(userId))
+        if (string.IsNullOrEmpty(_userId))
         {
             Debug.LogWarning("No userId found in PlayerPrefs.");
             GetComponentInParent<InitConnector>()
@@ -189,7 +253,7 @@ public class UserDataManager : MonoBehaviour
         // Load save state
         var op = ESave.GetAllSaveStates();
         await op.task;
-        await LoadCurrentSave(op.Result, userId);
+        await LoadCurrentSave(op.Result, _userId);
 
         var hasInternet = await InternetConnectionTester.HasInternetAsync();
         if (!hasInternet)
@@ -221,7 +285,7 @@ public class UserDataManager : MonoBehaviour
             await UploadCachedAttempts();
 
             // Save all changes
-            await ESave.Save(loadedState).task;
+            await ESave.Save(_loadedState).task;
             Debug.Log("All sync operations completed successfully");
             Debug.Log("=========================");
 
@@ -252,7 +316,7 @@ public class UserDataManager : MonoBehaviour
         if (authResult.Success)
         {
             sbClient.UpdateCachedSession(authResult);
-            userId = PlayerPrefs.GetString("sb_user_id", null);
+            _userId = PlayerPrefs.GetString("sb_user_id", null);
             Debug.Log("Token refreshed successfully");
             return true;
         }
@@ -284,6 +348,7 @@ public class UserDataManager : MonoBehaviour
         PlayerPrefs.SetString("sb_school_name", schoolInfo.school_name);
         if (role == "student")
         {
+            // 
             string classId = PlayerPrefs.GetString("sb_class_id");
             Debug.Log("Attempting Class Fetch");
             var classInfo = (await sDbClient.SupabaseGetAsync<List<ClassInfo>>(
@@ -294,11 +359,14 @@ public class UserDataManager : MonoBehaviour
             ))[0];
             Debug.Log("Class Fetch successful");
             PlayerPrefs.SetString("sb_class_name", classInfo.class_name);
+            PlayerPrefs.SetString("sb_teacher_in_charge_id", classInfo.teacher_in_charge_id);
         }
         else
         {
             PlayerPrefs.SetString("sb_class_name", "N/A");
+            PlayerPrefs.SetString("sb_teacher_in_charge_id", "N/A");
         }
+        PlayerPrefs.Save();
     }
 
     private async Task SyncUserProgress()
@@ -315,16 +383,25 @@ public class UserDataManager : MonoBehaviour
                 "analytics"
             );
 
+            Debug.Log("Debug!!!! " + onlineProgress[0].last_updated);
             // Load cached progress
-            var userProgLoadOp = loadedState.GetData<List<UserProgress>>("userProgress");
+            var userProgLoadOp = _loadedState.GetData<List<UserProgress>>("userProgress");
             await userProgLoadOp.task;
             var cachedProgress = userProgLoadOp.Result ?? new List<UserProgress>();
+            foreach (var prog in cachedProgress)
+            {
+                Debug.Log($" - Concept: {prog.concept_id}, Completed: {prog.completed_problems}, Last Updated: {prog.last_updated}");
+            }
 
             // Merge progress data
             var finalProgress = MergeProgressData(cachedProgress, onlineProgress);
+            foreach (var prog in finalProgress)
+            {
+                Debug.Log($" - Concept: {prog.concept_id}, Completed: {prog.completed_problems}, Last Updated: {prog.last_updated}");
+            }
 
             // Update local cache
-            var addOp = loadedState.AddData(("userProgress", finalProgress));
+            var addOp = _loadedState.AddData(("userProgress", finalProgress));
             await addOp.task;
 
             // Update server with individual PATCH requests
@@ -365,29 +442,52 @@ public class UserDataManager : MonoBehaviour
     {
         var merged = new Dictionary<string, UserProgress>();
 
+        Debug.Log($"Starting merge with {cached?.Count ?? 0} cached and {online?.Count ?? 0} online entries");
+
         // Start with cached progress
-        foreach (var c in cached)
+        if (cached != null)
         {
-            merged[c.concept_id] = c;
+            foreach (var c in cached)
+            {
+                Debug.Log($"Adding cached progress for concept {c.concept_id} with {c.completed_problems} completed problems");
+                merged[c.concept_id] = c;
+            }
         }
 
         // Merge with online progress (newer timestamps win)
-        foreach (var o in online)
+        if (online != null)
         {
-            if (merged.TryGetValue(o.concept_id, out var existing))
+            foreach (var o in online)
             {
-                if (o.last_updated > existing.last_updated)
+                if (merged.TryGetValue(o.concept_id, out var existing))
                 {
+                    Debug.Log($"Found existing progress for {o.concept_id}:");
+                    Debug.Log($" - Cached: {existing.completed_problems} (Updated: {existing.last_updated})");
+                    Debug.Log($" - Online: {o.completed_problems} (Updated: {o.last_updated})");
+
+                    var onlineTimeUtc = o.last_updated;
+                    var existingTimeUtc = existing.last_updated;
+
+                    Debug.Log($"Comparing UTC times for {o.concept_id}:");
+                    Debug.Log($" - Online (UTC): {onlineTimeUtc}");
+                    Debug.Log($" - Local converted to UTC: {existingTimeUtc}");
+
+                    if (onlineTimeUtc > existingTimeUtc)
+                    {
+                        Debug.Log($"Using online version for {o.concept_id} as it's newer");
+                        merged[o.concept_id] = o;
+                    }
+                }
+                else
+                {
+                    Debug.Log($"Adding new online progress for concept {o.concept_id} with {o.completed_problems} completed problems at {o.last_updated}");
                     merged[o.concept_id] = o;
                 }
             }
-            else
-            {
-                merged[o.concept_id] = o;
-            }
         }
-
-        return merged.Values.ToList();
+        var result = merged.Values.ToList();
+        Debug.Log($"Merge completed. Final result has {result.Count} entries");
+        return result;
     }
 
     private async Task UploadCachedAttempts()
@@ -397,7 +497,7 @@ public class UserDataManager : MonoBehaviour
 
         try
         {
-            var cachedAttemptsLoadOp = loadedState.GetData<List<ProblemSession>>("cachedProblems");
+            var cachedAttemptsLoadOp = _loadedState.GetData<List<ProblemSession>>("cachedProblems");
             await cachedAttemptsLoadOp.task;
             var cachedAttempts = cachedAttemptsLoadOp.Result ?? new List<ProblemSession>();
 
@@ -431,13 +531,13 @@ public class UserDataManager : MonoBehaviour
     {
         try
         {
-            var delDataOp = loadedState.DeleteData("cachedProblems");
+            var delDataOp = _loadedState.DeleteData("cachedProblems");
             await delDataOp.task;
 
             if (delDataOp.Result)
             {
                 var freshContainer = new List<ProblemSession>();
-                var freshContainerOp = loadedState.AddData("cachedProblems", freshContainer);
+                var freshContainerOp = _loadedState.AddData("cachedProblems", freshContainer);
                 await freshContainerOp.task;
                 Debug.Log("Cached attempts cleared successfully.");
             }
@@ -469,14 +569,14 @@ public class UserDataManager : MonoBehaviour
             if (availableLevels != null && availableLevels.Count > 0)
             {
                 // Remove old levels if they exist
-                if (loadedState.HasData("availableLevels"))
+                if (_loadedState.HasData("availableLevels"))
                 {
-                    var deleteCachedLevelsOp = loadedState.DeleteData("availableLevels");
+                    var deleteCachedLevelsOp = _loadedState.DeleteData("availableLevels");
                     await deleteCachedLevelsOp.task;
                 }
 
                 // Add new levels
-                var newLevelsOp = loadedState.AddData("availableLevels", availableLevels);
+                var newLevelsOp = _loadedState.AddData("availableLevels", availableLevels);
                 await newLevelsOp.task;
 
                 Debug.Log($"Available levels updated: {availableLevels.Count} levels cached.");
@@ -512,7 +612,7 @@ public class UserDataManager : MonoBehaviour
                 await sDbClient.SupabasePatchAsync(
                     "userprogress",
                     new { completed_problems = progress.completed_problems, last_updated = progress.last_updated },
-                    $"?user_id=eq.{userId}&concept_id=eq.{progress.concept_id}",
+                    $"?user_id=eq.{_userId}&concept_id=eq.{progress.concept_id}",
                     accessToken,
                     "analytics"
                 );

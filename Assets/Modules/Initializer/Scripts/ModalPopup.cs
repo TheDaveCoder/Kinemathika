@@ -1,5 +1,6 @@
 using UnityEngine;
 using TMPro;
+using System;
 
 public class ModalPopup : MonoBehaviour
 {
@@ -7,6 +8,7 @@ public class ModalPopup : MonoBehaviour
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text messageText;
     [SerializeField] private GameObject overlay;
+    private Action onAction;
     private RectTransform rectTransform;
     private Vector2 targetPosition;
 
@@ -16,10 +18,11 @@ public class ModalPopup : MonoBehaviour
         targetPosition = rectTransform.anchoredPosition; // the "center" position
     }
 
-    public void SetValues(string title, string message)
+    public void SetValues(string title, string message, Action onAction = null)
     {
         titleText.text = title;
         messageText.text = message;
+        this.onAction = onAction;
     }
 
     public void Show()
@@ -32,5 +35,11 @@ public class ModalPopup : MonoBehaviour
     {
         overlay.SetActive(false);
         gameObject.SetActive(false);
+    }
+
+    public void HandleAction()
+    {
+        onAction?.Invoke();
+        Hide();
     }
 }

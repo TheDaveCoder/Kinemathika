@@ -1,17 +1,20 @@
 using System;
 using UnityEngine.AddressableAssets;
+
 [System.Serializable]
 public class ModalPayload
 {
     public string modalKey;
     public string title;
     public string message;
+    public Action OnResponse;
 
-    public ModalPayload(string key, string title, string message)
+    public ModalPayload(string key, string title, string message, Action OnResponse = null)
     {
         this.modalKey = key;
         this.title = title;
         this.message = message;
+        this.OnResponse = OnResponse;
     }
 }
 
@@ -62,6 +65,22 @@ public class DownloadNewConceptPl
     public DownloadNewConceptPl(string NewConceptId, Action OnResponse)
     {
         this.NewConceptId = NewConceptId;
+        this.OnResponse = OnResponse;
+    }
+}
+
+[System.Serializable]
+public class SaveAttemptPl
+{
+    public ProblemSession UserAttempt;
+    public string ConceptId;
+    public string ProblemId;
+    public Action OnResponse;
+    public SaveAttemptPl(ProblemSession userAttempt, string conceptId,  string problemId, Action OnResponse)
+    {
+        this.UserAttempt = userAttempt;
+        this.ConceptId = conceptId;
+        this.ProblemId = problemId;
         this.OnResponse = OnResponse;
     }
 }

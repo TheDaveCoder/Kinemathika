@@ -46,7 +46,7 @@ public class HomeNavSystem : MonoBehaviour
         _localNavChannel.OnEventRaised += PerformLocalNavigation;
     }
 
-    private void OnDisable()
+    private void OnDestroy()
     {
         _localNavChannel.OnEventRaised -= PerformLocalNavigation;
     }

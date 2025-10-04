@@ -5,15 +5,9 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 0
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
     path: Assets/Modules/Initializer/Initializer.unity
     guid: 068a91cf3d1e5684b80f790c93a8a8bc
-  - enabled: 0
-    path: Assets/Modules/PlayMode/PlayMode.unity
-    guid: a3019d303beb92b41b04eb83e5e98d78
   m_configObjects:
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 4c7e0754de18d864c870b57e71bf29f0, type: 2}
     UnityEditor.XR.ARKit.ARKitSettings: {fileID: 11400000, guid: 6bc9e1e35fceb644ab8cbcbf5443421e, type: 2}

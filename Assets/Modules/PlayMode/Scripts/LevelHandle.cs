@@ -1,31 +1,30 @@
-using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
-using System.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
-using UnityEngine.ResourceManagement.AsyncOperations;
 public class LevelHandle : MonoBehaviour
 {
     [SerializeField] private InitConnector _initConnector;
-    [SerializeField] private InitializeLevel initializeLevel;
-    [SerializeField] private GameObject canvasGroup;
+    [SerializeField] private LevelAssetHandle _levelAssetHandle;
+    [SerializeField] private GameObject NextProcess;
     private List<QuestionInfo> questionInfos = new();
-    public QuestionInfo currentQuestion = null;
+    public QuestionInfo CurrentQuestion { get; private set; }
+    public int TotalQuestions { get; private set; }
     private int currentIndex = 0;
+    // Curretn Question Information
 
-    void Awake()
+    void OnEnable()
     {
-        Debug.Log("Level Handle Loaded");
-        ProblemInfo problemInfo = initializeLevel.problemInfo;
+        CurrentQuestion = null;
+        Debug.Log("Level Handle: Setting up level handle...");
+        ProblemInfo problemInfo = _levelAssetHandle.LevelProblemInfo;
         foreach (var problem in problemInfo.questions)
         {
             questionInfos.Add(new QuestionInfo(problem.question, problem.answer, problem.model));
         }
-        currentQuestion = questionInfos.First();
-        canvasGroup.SetActive(true);
+        TotalQuestions = questionInfos.Count;
+        CurrentQuestion = questionInfos.First();
+        NextProcess.SetActive(true);
+        _initConnector.LoadingEndChannel.RaiseEvent();
     }
 
     public void NextQuestion()
@@ -37,8 +36,7 @@ public class LevelHandle : MonoBehaviour
             ExitPlayMode();
         }
         currentIndex++;
-        currentQuestion = questionInfos[currentIndex];
-        // Spawn new model
+        CurrentQuestion = questionInfos[currentIndex];
     }
 
     private void ExitPlayMode()

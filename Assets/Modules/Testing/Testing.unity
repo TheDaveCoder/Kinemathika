@@ -337,8 +337,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5655857955952174992}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.053331673, y: 0.91772777, z: -0.13195483, w: -0.3708362}
-  m_LocalPosition: {x: 69.08537, y: 39.343254, z: 205.90137}
+  m_LocalRotation: {x: -0.11619174, y: 0.5187296, z: -0.071413495, w: -0.84399}
+  m_LocalPosition: {x: 40.831436, y: 9.019663, z: -3.1065547}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -552,11 +552,11 @@ PrefabInstance:
     - target: {fileID: 8917670547272929054, guid: 47824c41dd0ec3d48b88b2a51aa1aa9f, type: 3}
       propertyPath: playingEventChannelIdeal
       value: 
-      objectReference: {fileID: 11400000, guid: f02bc7f8a9ae4ff42bbf94c83d86eec0, type: 2}
+      objectReference: {fileID: 11400000, guid: 1c8616d535926764680c9a44fc4847a3, type: 2}
     - target: {fileID: 8917670547272929054, guid: 47824c41dd0ec3d48b88b2a51aa1aa9f, type: 3}
       propertyPath: finishedEventChannelIdeal
       value: 
-      objectReference: {fileID: 11400000, guid: ea8252a4deaf5a941b95c8efd86bc506, type: 2}
+      objectReference: {fileID: 11400000, guid: 54fb1c1e7c0f37e4e80950b602e695cf, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -681,8 +681,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76d66153f5a50a5408aa8398c633cd6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  playingEventChannelIdeal: {fileID: 11400000, guid: f02bc7f8a9ae4ff42bbf94c83d86eec0, type: 2}
-  finishedEventChannelUser: {fileID: 11400000, guid: ea8252a4deaf5a941b95c8efd86bc506, type: 2}
+  playingEventChannelIdeal: {fileID: 11400000, guid: 1c8616d535926764680c9a44fc4847a3, type: 2}
+  finishedEventChannelIdeal: {fileID: 11400000, guid: 54fb1c1e7c0f37e4e80950b602e695cf, type: 2}
   PathToLoad: just
   ProblemToLoad: Problem/C102-W001-P004
   QuestionNumber: 1

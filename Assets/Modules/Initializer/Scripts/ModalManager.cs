@@ -37,7 +37,7 @@ public class ModalManager : MonoBehaviour
         if (modalDict.TryGetValue(modalPayload.modalKey, out var modal) && modal != null)
         {
             var modalPopupScript = modal.GetComponent<ModalPopup>();
-            modalPopupScript.SetValues(modalPayload.title, modalPayload.message);
+            modalPopupScript.SetValues(modalPayload.title, modalPayload.message, modalPayload.OnResponse);
             modal.SetActive(true);
             modalPopupScript.Show();
         }

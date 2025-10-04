@@ -320,6 +320,12 @@ MonoBehaviour:
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
+  RquestSaveChannelRef:
+    m_AssetGUID: bcda499e63b01044bb30713dd8e00964
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   AmDownloadConceptChannelRef:
     m_AssetGUID: a376c2b899f004a449ce7fd0f95082f7
     m_SubObjectName: 
@@ -371,7 +377,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d84cfe74daf7bc543b985c920ff292e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  initConnector: {fileID: 993054968}
+  _initConnector: {fileID: 993054968}
 --- !u!114 &1104614645
 MonoBehaviour:
   m_ObjectHideFlags: 0

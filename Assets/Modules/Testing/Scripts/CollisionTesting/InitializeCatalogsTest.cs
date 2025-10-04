@@ -12,7 +12,7 @@ using UnityEngine.ResourceManagement.AsyncOperations;
 public class InitializeCatalogsTest : MonoBehaviour
 {
     [SerializeField] private PlayingEventChannelSO playingEventChannelIdeal;
-    [SerializeField] private FinishedEventChannelSO finishedEventChannelUser;
+    [SerializeField] private FinishedEventChannelSO finishedEventChannelIdeal;
     [SerializeField] private string PathToLoad = "test";
     [SerializeField] private string ProblemToLoad = "Problems/P001";
     [SerializeField] private int QuestionNumber = 1;
@@ -92,6 +92,7 @@ public class InitializeCatalogsTest : MonoBehaviour
         spawnedIdeal.transform.position = ModelConnector.transform.position;
         spawnedIdeal.transform.rotation = ModelConnector.transform.rotation;
         spawnedIdeal.GetComponent<ModelController>().playingEventChannel = playingEventChannelIdeal;
+        spawnedIdeal.GetComponent<ModelController>().finishedEventChannel = finishedEventChannelIdeal;
         CleanIdealSimulation(spawnedIdeal, 0.5f);
         // User Simulation
         var spawnedUser = Instantiate(model, ModelConnector.transform);

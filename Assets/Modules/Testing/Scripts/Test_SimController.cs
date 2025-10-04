@@ -1,3 +1,5 @@
+using System;
+using System.Collections;
 using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
@@ -41,13 +43,24 @@ public class Test_SimController : MonoBehaviour
     {
         if (float.TryParse(inputField.text, out float studentAnswer))
         {
-            playingEventChannelIdeal.RaiseEvent(initializer.correctAnswer);
-            playingEventChannelUser.RaiseEvent(studentAnswer);
+            DoWait();
+            StartCoroutine(DelayPlay(() =>
+            {
+                playingEventChannelIdeal.RaiseEvent(initializer.correctAnswer);
+                playingEventChannelUser.RaiseEvent(studentAnswer);
+            }));
+
         }
         else
         {
             Debug.Log("Invalid Characters in Input Field");
         }
 
+    }
+
+    private IEnumerator DelayPlay(Action action = null)
+    {
+        yield return new WaitForSeconds(0.25f);
+        action?.Invoke();
     }
 }

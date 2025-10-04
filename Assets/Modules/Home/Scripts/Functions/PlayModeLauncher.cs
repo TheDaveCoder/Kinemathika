@@ -10,6 +10,7 @@ public class PlayModeLauncher : MonoBehaviour
     public void LaunchLevel()
     {
         PlayerPrefs.SetString("problem-id-playing", problemId);
+        PlayerPrefs.Save();
         _initConnector.SwitchToChannel.RaiseEvent(new SwitchPayload("playmode", "home"));
     }
 }

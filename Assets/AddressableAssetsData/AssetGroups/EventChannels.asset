@@ -75,6 +75,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bcda499e63b01044bb30713dd8e00964
+    m_Address: Assets/Shared/CrossChannels/Instances/Request Save/RequestSaveChannelSO.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f23cee0f42a605a4b819194c5b4c48f2
     m_Address: Assets/Shared/CrossChannels/Instances/Data Requests/RequestDataCachedProbs_ChannelSO.asset
     m_ReadOnly: 0
