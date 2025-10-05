@@ -206,6 +206,7 @@ public class ARPlacementController : MonoBehaviour
         PlaneManager.enabled = false;
         RaycastManager.enabled = false;
         SetAllPlanesState(false);
+        guidePlaceGO.SetActive(false);
         ArPmChannel.RaiseEvent();
     }
 

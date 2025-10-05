@@ -1,4 +1,5 @@
 using System;
+using UnityEditor.PackageManager;
 using UnityEngine;
 
 public class GameplaySystem : MonoBehaviour
@@ -16,7 +17,7 @@ public class GameplaySystem : MonoBehaviour
     private void Awake()
     {
         _startDateTime = DateTime.UtcNow;
-        _totalAttempts = 0;
+        _totalAttempts = 1;
     }
     private void OnEnable()
     {

@@ -112,7 +112,9 @@ public class ProfileRenderUi : MonoBehaviour
                 conceptCompletedCount = progressData.completed_problems.Split(",").ToList().Count;
             }
             int availableLevelsCount = availableLevelsMap[conceptId];
-            float progressFloat = conceptCompletedCount / availableLevelsCount;
+            Debug.Log($"completed count: {conceptCompletedCount}, available count: {availableLevelsCount}");
+            Debug.Log($"divided: {(float) conceptCompletedCount/availableLevelsCount}");
+            float progressFloat = (float) conceptCompletedCount / availableLevelsCount;
             // Update bar scale
             Vector3 scale = progressMap[conceptId].ProgressReference.localScale;
             scale.x = progressFloat;

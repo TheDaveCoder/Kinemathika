@@ -8068,6 +8068,7 @@ MonoBehaviour:
   _arPmChannel: {fileID: 11400000, guid: 4dcdc63e1bb08364bb566a998ca015ba, type: 2}
   _playingEventChannelIdeal: {fileID: 11400000, guid: 7a53babc7ffbef6488df0c4cab7fd4c6, type: 2}
   _playingEventChannelUI: {fileID: 11400000, guid: a2524dbb3693a2847b1a874920e9e226, type: 2}
+  _errorEventChannel: {fileID: 11400000, guid: 43bb45f8781d6914eab618ffa5316a73, type: 2}
   _uiControls: {fileID: 5800130374249845200}
   _menuModal: {fileID: 1024770802}
   _problemMenu: {fileID: 2096096327}

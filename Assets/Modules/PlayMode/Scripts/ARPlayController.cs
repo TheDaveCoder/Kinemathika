@@ -17,6 +17,7 @@ public class ARPlayController : MonoBehaviour
     [SerializeField] private ArPlayModeChannel _arPmChannel;
     [SerializeField] private PlayingEventChannelSO _playingEventChannelIdeal;
     [SerializeField] private PlayingEventChannelSO _playingEventChannelUI;
+    [SerializeField] private ErrorEventChannelSO _errorEventChannel;
     [Header("Canvas References")]
     [SerializeField] private GameObject _uiControls;
     [SerializeField] private GameObject _menuModal;
@@ -35,6 +36,7 @@ public class ARPlayController : MonoBehaviour
     private void OnEnable()
     {
         _arPmChannel.OnEventRaised += HandlePlayController;
+        _errorEventChannel.OnEventRaised += HandleError;
         _totalQuestions = _levelHandle.TotalQuestions;
         // Initialize
         NextQuestionState();
@@ -43,12 +45,18 @@ public class ARPlayController : MonoBehaviour
     private void OnDestroy()
     {
         _arPmChannel.OnEventRaised -= HandlePlayController;
+        _errorEventChannel.OnEventRaised -= HandleError;
     }
 
     private void HandlePlayController()
     {
         _uiControls.SetActive(true);
         Debug.Log("Play Controller: Currently in play mode!");
+    }
+
+    private void HandleError(int errorCode)
+    {
+        _gameplaySystem.IncrementAttempts();
     }
 
     // Utility Functions
@@ -154,7 +162,6 @@ public class ARPlayController : MonoBehaviour
         {
             // Raise events
             Debug.Log("Attempted Answer: " + parsedValue);
-            _gameplaySystem.IncrementAttempts();
             HandleCloseProbMenu();
             _playingEventChannelIdeal.RaiseEvent(_currentQuestionAnswer);
             _playingEventChannelUI.RaiseEvent(parsedValue);
