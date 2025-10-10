@@ -17,6 +17,9 @@ public class Q3PersonMove : MonoBehaviour
     [SerializeField] private float speed = 3f;
     [SerializeField] private float pauseTime = 0.5f;
 
+    [Header("Movement Frame (optional)")]
+    [SerializeField] private Transform movementFrame;
+
     private void Start()
     {
         StartCoroutine(WalkNorthThenSouth());
@@ -24,19 +27,27 @@ public class Q3PersonMove : MonoBehaviour
 
     private IEnumerator WalkNorthThenSouth()
     {
+        // Use the provided movementFrame; fall back to root or this transform
+        Transform frame = movementFrame != null ? movementFrame
+                         : (transform.root != null ? transform.root : transform);
+
+        // Convert local forward/back to world directions that follow the frame rotation
+        Vector3 northWorld = frame.TransformDirection(Vector3.back).normalized;
+        Vector3 southWorld = frame.TransformDirection(Vector3.forward).normalized;
         // ─── North leg ───────────────────────────────────
-        personController.RotateTo(Vector3.back);
+        
+        personController.RotateTo(northWorld);
         personController.PlayWalkingAnimation(true);
-        yield return personController.Move(Vector3.back, northMeters, speed);
+        yield return personController.Move(northWorld, northMeters, speed);
         OnReachedNorthEnd?.Invoke();
         personController.PlayWalkingAnimation(false);
 
         yield return new WaitForSeconds(pauseTime);
 
         // ─── South leg ───────────────────────────────────
-        personController.RotateTo(Vector3.forward);
+        personController.RotateTo(southWorld);
         personController.PlayWalkingAnimation(true);
-        yield return personController.Move(Vector3.forward, southMeters, speed);
+        yield return personController.Move(southWorld, southMeters, speed);
         OnReachedSouthEnd?.Invoke();
         personController.PlayWalkingAnimation(false);
     }

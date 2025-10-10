@@ -15,6 +15,9 @@ public class C3Q3CountUpTimer : MonoBehaviour
     private bool _running = false;
     private float _userAnswer = 0f;
 
+    // Track last shown speed so we can freeze the final value
+    private float _lastSpeed = 0f;
+
     public float GetTimeScale() => timeScale;
 
     public void ConfigureAndStartUp(float userAnswer, bool startNow = true)
@@ -23,21 +26,18 @@ public class C3Q3CountUpTimer : MonoBehaviour
         ResetTimerTo(0, 0, 0);
 
         if (accelerationLabel != null)
-        {
             accelerationLabel.text = $"a = {_userAnswer:F2} m/s²";
-        }
 
         if (speedLabel != null)
-        {
             speedLabel.text = "0.00 m/s";
-        }
+
+        _lastSpeed = 0f;
 
         if (startNow) StartTimer();
     }
 
     public void StartTimer() => _running = true;
-
-    public void StopTimer() => _running = false;
+    public void StopTimer()  => _running = false;
 
     public void ResetTimerTo(int hours, int minutes, int seconds)
     {
@@ -60,20 +60,24 @@ public class C3Q3CountUpTimer : MonoBehaviour
         if (!timeLabel) return;
 
         int total = Mathf.FloorToInt((float)seconds);
-        int h = total / 3600;
-        int m = (total % 3600) / 60;
         int s = total % 60;
         float ms = (float)(seconds - total);
-
         timeLabel.text = $"{s:00}.{(ms * 100):00} s";
     }
 
     public void UpdateSpeedDisplay(float speed)
     {
+        _lastSpeed = speed;
         if (speedLabel != null)
-        {
             speedLabel.text = $"v = {speed:F2} m/s";
-        }
+    }
+
+    // Call this at the end to show the final velocity (e.g., 5.00 m/s) even if the car is then stopped
+    public void ShowFinalSpeed(float finalSpeed)
+    {
+        _lastSpeed = finalSpeed;
+        if (speedLabel != null)
+            speedLabel.text = $"v = {finalSpeed:F2} m/s";
     }
 
     public void RefreshLabelFinal(bool roundToNearestSecond = true)
@@ -84,10 +88,10 @@ public class C3Q3CountUpTimer : MonoBehaviour
 
         UpdateLabel(display);
     }
-    
-    public void ForceTimerValue(float seconds)
+
+    public void ForceTimerValue(float value)
     {
-        _elapsedSimSeconds = seconds;
-        UpdateLabel(seconds);
+        _elapsedSimSeconds = value;
+        UpdateLabel(_elapsedSimSeconds);
     }
 }

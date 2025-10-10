@@ -84,4 +84,10 @@ public class C3Q2CountUpTimer : MonoBehaviour
         
         UpdateLabel(display);
     }
+    
+    public void ForceTimerValue(float value)
+    {
+        _elapsedSimSeconds = value;
+        UpdateLabel(_elapsedSimSeconds);
+    }
 }

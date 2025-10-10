@@ -1,9 +1,10 @@
+using System;
 using System.Threading.Tasks;
-using UnityEditor.SearchService;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR.ARFoundation;
 public class LevelAssetHandle : MonoBehaviour
 {
     [SerializeField] private InitConnector _initConnector;
@@ -31,19 +32,45 @@ public class LevelAssetHandle : MonoBehaviour
     private async Task LoadAsset()
     {
         string problemFormat = $"Problem/{_levelProblemId}";
-        asyncOperationHandle = Addressables.LoadAssetAsync<ProblemInfo>(problemFormat);
-        await asyncOperationHandle.Task;
-        if (asyncOperationHandle.Status == AsyncOperationStatus.Succeeded)
+        try
         {
-            Debug.Log("Level Asset Handle: Asset loaded successfully!");
-            LevelProblemInfo = asyncOperationHandle.Result;
-            NextProcess.SetActive(true);
+            // Check if there's a previous handle that needs to be released
+            if (asyncOperationHandle.IsValid())
+            {
+                Addressables.Release(asyncOperationHandle);
+            }
+
+            asyncOperationHandle = Addressables.LoadAssetAsync<ProblemInfo>(problemFormat);
+
+            // Check if the operation started successfully
+            if (!asyncOperationHandle.IsValid())
+            {
+                throw new Exception("Failed to start asset loading operation");
+            }
+
+            await asyncOperationHandle.Task;
+
+            if (asyncOperationHandle.Status == AsyncOperationStatus.Succeeded)
+            {
+                Debug.Log("Level Asset Handle: Asset loaded successfully!");
+                LevelProblemInfo = asyncOperationHandle.Result;
+                NextProcess.SetActive(true);
+            }
+            else
+            {
+                throw new Exception($"Asset loading failed with status: {asyncOperationHandle.Status}");
+            }
         }
-        else
+        catch (Exception e)
         {
-            Debug.LogError("Level Asset Handle: Failed to load asset from catalog.");
+            Debug.LogError($"Level Asset Handle: Failed to load asset from catalog. Error: {e.Message}");
+            PlayerPrefs.SetString("current_problem_id", "");
+            PlayerPrefs.Save();
+            _initConnector.SwitchToChannel.RaiseEvent(
+                new SwitchPayload("home", "playmode")
+            );
             _initConnector.ModalOpenChannel.RaiseEvent(new ModalPayload("modal_info", "error", "Error loading problem."));
-            _initConnector.SwitchToChannel.RaiseEvent(new SwitchPayload("home", "playmode"));
+            return;
         }
     }
 

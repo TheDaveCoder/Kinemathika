@@ -260,37 +260,37 @@ public class C3Q2PhysicsVehicleDriver : MonoBehaviour
         Debug.Log("Target Speed (correct): " + targetSpeed);
 
         // Ordering of checks matches your original intent:
-        if (answer < 0f)
-        {
-            Debug.Log("Non-positive");
-            modelController.errorEventChannel.RaiseEvent(4);
-            countUp.timeLabel.color = Color.red;
-        }
-        else if (Mathf.Approximately(userRounded, targetRounded))
+        if (Mathf.Approximately(userRounded, targetRounded))
         {
             Debug.Log("Success");
             modelController.finishedEventChannel.RaiseEvent();
             countUp.timeLabel.color = Color.green;
+            countUp.speedLabel.color = Color.green;
+            countUp.accelerationLabel.color = Color.green;
         }
-        else if (answer >= 14f && answer < 15f)
+        // Close (too negative): between -6 and -5
+        else if (answer > -6f && answer < -5f)
         {
             Debug.Log("Close!");
             modelController.errorEventChannel.RaiseEvent(3);
             countUp.timeLabel.color = Color.red;
         }
-        else if (answer < targetSpeed && answer > 0f)
+        // Much more negative than correct (e.g., -7): <= -6
+        else if (answer <= -6f)
         {
             Debug.Log("Less Than");
             modelController.errorEventChannel.RaiseEvent(0);
             countUp.timeLabel.color = Color.red;
         }
-        else if (answer > 15f && answer <= 16.6f)
+        // Close (not negative enough): between -5 and -4
+        else if (answer > -5f && answer < -4f)
         {
             Debug.Log("Close!");
             modelController.errorEventChannel.RaiseEvent(2);
             countUp.timeLabel.color = Color.red;
         }
-        else // answer > targetSpeed
+        // Greater than (toward zero or positive): >= -4 (e.g., -3)
+        else
         {
             Debug.Log("Greater Than");
             modelController.errorEventChannel.RaiseEvent(1);

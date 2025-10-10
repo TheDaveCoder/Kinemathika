@@ -13,22 +13,28 @@ public class Q7PersonMove : MonoBehaviour
     private ErrorEventChannelSO errorEventChannel;
     [SerializeField] private List<GameObject> popups = new List<GameObject>();
 
+    [Header("Movement Frame (optional)")]
+    [Tooltip("Assign the rotated container (whole model). If null, falls back to scene root.")]
+    [SerializeField] private Transform movementFrame;
+
     float constantMultiplier = 0.3f; // Adjust this multiplier to change the speed of the person
+
     private void Start()
     {
-        constantMultiplier *= transform.parent.localScale.x; // Same as Q1PersonMove
+        constantMultiplier *= (transform.parent != null ? transform.parent.localScale.x : 1f); // Same as Q1PersonMove
         if (modelController)
         {
-
             playingEventChannel = modelController.playingEventChannel;
             errorEventChannel = modelController.errorEventChannel;
-            playingEventChannel.OnEventRaised += HandlePlay;
+            if (playingEventChannel != null)
+                playingEventChannel.OnEventRaised += HandlePlay;
         }
         else
         {
-            Debug.LogWarning("ModelController is not assigned in Q5PersonMove.");
+            Debug.LogWarning("ModelController is not assigned in Q7PersonMove.");
         }
     }
+
     void OnDestroy()
     {
         if (playingEventChannel != null)
@@ -36,6 +42,7 @@ public class Q7PersonMove : MonoBehaviour
             playingEventChannel.OnEventRaised -= HandlePlay;
         }
     }
+
     private void HandlePlay(float totalDistance)
     {
         if (totalDistance < 0 && distanceTracker != null)
@@ -47,76 +54,84 @@ public class Q7PersonMove : MonoBehaviour
         personController.PlayJoggingAnimation(true);
         Debug.Log($"User entered total distance: {totalDistance} meters");
 
-        float speed = 3f * constantMultiplier * distanceTracker.timeScale; // constant speed in m/s
+        // Apply timeScale once here (do not multiply again in Move)
+        float timeScale = distanceTracker != null ? distanceTracker.timeScale : 1f;
+        float speed = 3f * constantMultiplier * timeScale; // constant speed in m/s
 
         StartCoroutine(Jog(totalDistance * constantMultiplier, speed));
     }
 
     private IEnumerator Jog(float totalDistance, float speed)
-{
-    float northTarget = 100f * constantMultiplier;
-    float eastTarget = 60f * constantMultiplier;
-    float southTarget = 100f * constantMultiplier;
-    float westTarget = 60f * constantMultiplier; // New west target
-    float forwardMax = 100f * constantMultiplier; // Max forward if excess
-    float correctDistance = northTarget + eastTarget + southTarget ;
-
-    float walked = 0f;
-
-    // Step 1: Walk North
-    float northToWalk = Mathf.Min(totalDistance - walked, northTarget);
-    if (northToWalk > 0)
     {
-        personController.RotateTo(Vector3.forward);
-        yield return StartCoroutine(personController.Move(Vector3.forward, northToWalk, speed * distanceTracker.timeScale));
-        walked += northToWalk;
-    }
+        float northTarget   = 100f * constantMultiplier;
+        float eastTarget    = 60f  * constantMultiplier;
+        float southTarget   = 100f * constantMultiplier;
+        float westTarget    = 60f  * constantMultiplier; // New west target
+        float forwardMax    = 100f * constantMultiplier; // Max forward if excess
+        float correctDistance = northTarget + eastTarget + southTarget;
 
-    // Step 2: Walk East
-    float eastToWalk = Mathf.Min(totalDistance - walked, eastTarget);
-    if (eastToWalk > 0)
-    {
-        personController.RotateTo(Vector3.right);
-        yield return StartCoroutine(personController.Move(Vector3.right, eastToWalk, speed * distanceTracker.timeScale));
-        walked += eastToWalk;
-    }
+        float walked = 0f;
 
-    // Step 3: Walk South
-    float southToWalk = Mathf.Min(totalDistance - walked, southTarget);
-    if (southToWalk > 0)
-    {
-        personController.RotateTo(Vector3.back);
-        yield return StartCoroutine(personController.Move(Vector3.back, southToWalk, speed * distanceTracker.timeScale));
-        walked += southToWalk;
-    }
+        // Use the rotated container (movement frame) for directions
+        Transform frame = movementFrame != null ? movementFrame
+                         : (transform.root != null ? transform.root : transform);
 
-    // Step 4: Walk West (up to 60m)
-    float westToWalk = Mathf.Min(totalDistance - walked, westTarget);
-    if (westToWalk > 0)
-    {
-        personController.RotateTo(Vector3.left);
-        yield return StartCoroutine(personController.Move(Vector3.left, westToWalk, speed * distanceTracker.timeScale));
-        walked += westToWalk;
-    }
+        Vector3 northWorld   = frame.TransformDirection(Vector3.forward).normalized;
+        Vector3 eastWorld    = frame.TransformDirection(Vector3.right).normalized;
+        Vector3 southWorld   = frame.TransformDirection(Vector3.back).normalized;
+        Vector3 westWorld    = frame.TransformDirection(Vector3.left).normalized;
+        Vector3 forwardWorld = northWorld; // "forward" excess follows rotated forward
 
-    // Step 5: If remaining > 60m west, move excess forward (up to 100m)
-    float remaining = totalDistance - (northTarget + eastTarget + southTarget + westTarget);
-    if (remaining > 0)
-    {
-        float forwardToWalk = Mathf.Min(remaining, forwardMax);
-        personController.RotateTo(Vector3.forward);
-        yield return StartCoroutine(personController.Move(Vector3.forward, forwardToWalk, speed * distanceTracker.timeScale));
-        walked += forwardToWalk;
-    }
+        // Step 1: Walk North (relative to rotated frame)
+        float northToWalk = Mathf.Min(totalDistance - walked, northTarget);
+        if (northToWalk > 0f)
+        {
+            personController.RotateTo(northWorld);
+            yield return StartCoroutine(personController.Move(northWorld, northToWalk, speed));
+            walked += northToWalk;
+        }
+
+        // Step 2: Walk East
+        float eastToWalk = Mathf.Min(totalDistance - walked, eastTarget);
+        if (eastToWalk > 0f)
+        {
+            personController.RotateTo(eastWorld);
+            yield return StartCoroutine(personController.Move(eastWorld, eastToWalk, speed));
+            walked += eastToWalk;
+        }
+
+        // Step 3: Walk South
+        float southToWalk = Mathf.Min(totalDistance - walked, southTarget);
+        if (southToWalk > 0f)
+        {
+            personController.RotateTo(southWorld);
+            yield return StartCoroutine(personController.Move(southWorld, southToWalk, speed));
+            walked += southToWalk;
+        }
+
+        // Step 4: Walk West (up to 60m)
+        float westToWalk = Mathf.Min(totalDistance - walked, westTarget);
+        if (westToWalk > 0f)
+        {
+            personController.RotateTo(westWorld);
+            yield return StartCoroutine(personController.Move(westWorld, westToWalk, speed));
+            walked += westToWalk;
+        }
+
+        // Step 5: If remaining > 60m west, move excess forward (up to 100m)
+        float remaining = totalDistance - (northTarget + eastTarget + southTarget + westTarget);
+        if (remaining > 0f)
+        {
+            float forwardToWalk = Mathf.Min(remaining, forwardMax);
+            personController.RotateTo(forwardWorld);
+            yield return StartCoroutine(personController.Move(forwardWorld, forwardToWalk, speed));
+            walked += forwardToWalk;
+        }
 
         // Check if the distance is correct
         if (Mathf.Approximately(totalDistance, correctDistance))
         {
-            // Correct distance
-            foreach (var popup in popups)
-            {
-                popup.SetActive(true);
-            }
+            foreach (var popup in popups) popup.SetActive(true);
             distanceTracker.textGO.color = Color.green;
             modelController.finishedEventChannel.RaiseEvent();
         }
@@ -150,13 +165,10 @@ public class Q7PersonMove : MonoBehaviour
             Debug.Log("Total distance is greater than the correct distance.");
             distanceTracker.textGO.color = Color.red;
         }
-    if (distanceTracker != null)
-    {
-        distanceTracker.StopTracking();
+
+        if (distanceTracker != null) distanceTracker.StopTracking();
+
+        personController.PlayJoggingAnimation(false);
+        isPlaying = false;
     }
-    personController.PlayJoggingAnimation(false);
-    isPlaying = false;
 }
-
-}
-

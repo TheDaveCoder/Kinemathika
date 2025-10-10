@@ -6,6 +6,12 @@ public class Launcher : MonoBehaviour
 {
     [SerializeField] private GameObject splashScreen;
 
+    void Awake()
+    {
+        QualitySettings.vSyncCount = 0;
+        Application.targetFrameRate = 60;
+    }
+
     async void OnEnable()
     {
         if (PlayerPrefs.HasKey("sb_access_token"))
@@ -17,44 +23,57 @@ public class Launcher : MonoBehaviour
             {
                 Debug.Log("No internet connection, using cached credentials and continuing to home screen.");
                 Navigate("launcher");
+                return;
             }
+
+            // Continue with auth
 
             var supabaseClient = new SupabaseAuth();
             string token = PlayerPrefs.GetString("sb_access_token");
             Debug.Log("sb_access_token: " + token);
-
-            bool isValid = await supabaseClient.ValidateTokenAsync(token);
-
-            if (isValid)
+            try
             {
-                Debug.Log("Token is valid. Proceed to the main application.");
-                Navigate("launcher");
-            }
-            else
-            {
-                Debug.Log("Token is invalid or expired. Trying to refresh.");
-                AuthResult authResult = await supabaseClient.RefreshTokenAsync(PlayerPrefs.GetString("sb_refresh_token"));
-                if (authResult.Success)
+                bool isValid = await supabaseClient.ValidateTokenAsync(token);
+
+                if (isValid)
                 {
-                    Debug.Log("Refresh success");
-                    supabaseClient.UpdateCachedSession(authResult);
+                    Debug.Log("Token is valid. Proceed to the main application.");
                     Navigate("launcher");
                     return;
                 }
                 else
                 {
-                    Debug.Log("Refresh Token expired. Redirecting to login.");
-                    Debug.Log("Message: " + authResult.Message);
-                    ClearSession();
-                    Navigate("login");
-                    return;
+                    Debug.Log("Token is invalid or expired. Trying to refresh.");
+                    AuthResult authResult = await supabaseClient.RefreshTokenAsync(PlayerPrefs.GetString("sb_refresh_token"));
+                    if (authResult.Success)
+                    {
+                        Debug.Log("Refresh success");
+                        supabaseClient.UpdateCachedSession(authResult);
+                        Navigate("launcher");
+                        return;
+                    }
+                    else
+                    {
+                        Debug.Log("Refresh Token expired. Redirecting to login.");
+                        Debug.Log("Message: " + authResult.Message);
+                        ClearSession();
+                        Navigate("login");
+                        return;
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                Debug.Log($"Launcher: request failed: {ex}");
+                Debug.Log("Launcher: using cached user data");
+                Navigate("launcher");
             }
         }
         else
         {
             Debug.Log("No user session found. Redirecting to login.");
             Navigate("login");
+            return;
         }
     }
 

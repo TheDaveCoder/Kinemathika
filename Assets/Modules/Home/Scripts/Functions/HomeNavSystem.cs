@@ -13,14 +13,28 @@ public class HomeNavSystem : MonoBehaviour
 
     private Dictionary<string, RectTransform> screenMap = new Dictionary<string, RectTransform>();
     private RectTransform currentScreen;
+    private RectTransform canvasRect;
 
     private void Awake()
     {
+        // Get the canvas RectTransform for accurate width calculation
+        canvasRect = GetComponent<RectTransform>();
+        if (canvasRect == null)
+        {
+            // If this isn't directly on the canvas, find the parent canvas
+            Canvas canvas = GetComponentInParent<Canvas>();
+            if (canvas != null)
+                canvasRect = canvas.GetComponent<RectTransform>();
+        }
+
         foreach (var entry in screens)
         {
             if (!screenMap.ContainsKey(entry.Key))
                 screenMap.Add(entry.Key, entry.ScreenReference);
         }
+
+        // Get the proper width for positioning
+        float panelWidth = GetPanelWidth();
 
         // Initial positioning
         foreach (var kvp in screenMap)
@@ -32,13 +46,22 @@ public class HomeNavSystem : MonoBehaviour
             }
             else if (kvp.Key == "concept_menu")
             {
-                kvp.Value.anchoredPosition = new Vector2(Screen.width, 0);
+                kvp.Value.anchoredPosition = new Vector2(panelWidth, 0);
             }
             else if (kvp.Key == "profile")
             {
-                kvp.Value.anchoredPosition = new Vector2(-Screen.width, 0);
+                kvp.Value.anchoredPosition = new Vector2(-panelWidth, 0);
             }
         }
+    }
+
+    private float GetPanelWidth()
+    {
+        // Use the canvas width if available, otherwise fall back to Screen.width
+        if (canvasRect != null)
+            return canvasRect.rect.width;
+
+        return Screen.width;
     }
 
     private void OnEnable()
@@ -68,12 +91,13 @@ public class HomeNavSystem : MonoBehaviour
 
     private IEnumerator SlideTransition(RectTransform fromPanel, RectTransform toPanel)
     {
-        float screenWidth = Screen.width;
+        float panelWidth = GetPanelWidth();
 
         Vector2 fromStart = fromPanel.anchoredPosition;
         float direction = Mathf.Sign(toPanel.anchoredPosition.x - fromPanel.anchoredPosition.x);
-        Vector2 toStart = new Vector2(direction * screenWidth, 0);
-        Vector2 fromEnd = new Vector2(-direction * screenWidth, 0);
+
+        Vector2 toStart = new Vector2(direction * panelWidth, 0);
+        Vector2 fromEnd = new Vector2(-direction * panelWidth, 0);
         Vector2 toEnd = Vector2.zero;
 
         toPanel.anchoredPosition = toStart;
@@ -96,3 +120,4 @@ public class HomeNavSystem : MonoBehaviour
     }
 
 }
+

@@ -22,6 +22,7 @@ public class ARPlayController : MonoBehaviour
     [SerializeField] private GameObject _uiControls;
     [SerializeField] private GameObject _menuModal;
     [SerializeField] private GameObject _problemMenu;
+    [SerializeField] private GameObject _invalidAnswerModal;
     [Header("Question References")]
     [SerializeField] private TMP_Text _progressText;
     [SerializeField] private RectTransform _progressBar;
@@ -57,6 +58,7 @@ public class ARPlayController : MonoBehaviour
     private void HandleError(int errorCode)
     {
         _gameplaySystem.IncrementAttempts();
+        _initConnector.PlaySoundChannel.RaiseEvent("wrong");
     }
 
     // Utility Functions
@@ -130,7 +132,7 @@ public class ARPlayController : MonoBehaviour
         ));
     }
 
-    // Close Problem Info
+    // Open Problem Info
     public void HandleOpenProbMenu()
     {
         _problemMenu.SetActive(true);
@@ -139,6 +141,11 @@ public class ARPlayController : MonoBehaviour
     public void HandleCloseProbMenu()
     {
         _problemMenu.SetActive(false);
+    }
+    // Close invalid answer modal
+    public void HandleCloseInvalidModal()
+    {
+        _invalidAnswerModal.SetActive(false);
     }
     // Handle Play
     public void HandlePlay()
@@ -153,7 +160,9 @@ public class ARPlayController : MonoBehaviour
         // Try to parse the input to a float
         if (!float.TryParse(input, out float parsedValue))
         {
-            Debug.Log("Answer Invalid!");
+            Debug.Log("Oops! That doesn’t look like a number. Try again.");
+            HandleCloseProbMenu();
+            _invalidAnswerModal.SetActive(true);
             return;
         }
         // Reset Models

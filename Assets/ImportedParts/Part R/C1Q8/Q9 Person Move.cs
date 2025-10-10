@@ -24,6 +24,9 @@ public class Q9PersonMove : MonoBehaviour
     [Header("Popup Event")]
     [Tooltip("Channel to signal Q9 popup when done")]
 
+    [Header("Movement Frame (optional)")]
+    [SerializeField] private Transform movementFrame;
+
     private FinishedEventChannelSO finishedChannel;
 
     private void Start()
@@ -33,18 +36,26 @@ public class Q9PersonMove : MonoBehaviour
 
     private IEnumerator WalkPath()
     {
+         // Use the provided movementFrame; fall back to root or this transform
+        Transform frame = movementFrame != null ? movementFrame
+                         : (transform.root != null ? transform.root : transform);
+
+        // Convert local forward/back to world directions that follow the frame rotation
+        Vector3 rightWorld = frame.TransformDirection(Vector3.left).normalized;
+        Vector3 leftWorld = frame.TransformDirection(Vector3.right).normalized;
+
         // ─── First leg: walk 200m west to the store ─────────────────
-        personController.RotateTo(Vector3.right);
+         personController.RotateTo(rightWorld);
         personController.PlayWalkingAnimation(true);
-        yield return personController.Move(Vector3.right, westDistance, speed);
+        yield return personController.Move(rightWorld, westDistance, speed);
         personController.PlayWalkingAnimation(false);
 
         yield return new WaitForSeconds(pauseTime);
 
         // ─── Second leg: walk 100m east toward home ──────────────────
-        personController.RotateTo(Vector3.left);
+        personController.RotateTo(leftWorld);
         personController.PlayWalkingAnimation(true);
-        yield return personController.Move(Vector3.left, eastDistance, speed);
+        yield return personController.Move(leftWorld, eastDistance, speed);
         personController.PlayWalkingAnimation(false);
 
         // ─── Finished path, raise the Q9 completion event ───────────

@@ -194,7 +194,7 @@ public class C3Q3PhysicsVehicleDriver : MonoBehaviour
         _isDrivingDistance = true;
         _startPosition = transform.position;
         // if speed is negative (backward), force only 8 m distance
-        if (speedMps < 0f) distanceMeters = 8f;
+        if (speedMps < 0f) distanceMeters = 4f;
         // Reject zero speed early
         if (Mathf.Approximately(speedMps, 0f))
         {
@@ -226,13 +226,7 @@ public class C3Q3PhysicsVehicleDriver : MonoBehaviour
             // Physics-aligned loop
             yield return new WaitForFixedUpdate();
 
-            // Keep velocity constant each physics step
-            if (rb != null)
-            {
-                rb.linearVelocity = transform.forward * speedMps; // Unity 6 property name
-            }
-
-            // Integrate path length, not displacement
+            SetInstantSpeed(speedMps);
             traveled += Mathf.Abs(speedMps) * Time.fixedDeltaTime;
         }
 
@@ -260,42 +254,42 @@ public class C3Q3PhysicsVehicleDriver : MonoBehaviour
         Debug.Log("Target Speed (correct): " + targetSpeed);
 
         // Ordering of checks matches your original intent:
-        if (answer < 0f)
-        {
-            Debug.Log("Non-positive");
-            modelController.errorEventChannel.RaiseEvent(4);
-            countUp.timeLabel.color = Color.red;
-        }
-        else if (Mathf.Approximately(userRounded, targetRounded))
-        {
-            Debug.Log("Success");
-            modelController.finishedEventChannel.RaiseEvent();
-            countUp.timeLabel.color = Color.green;
-        }
-        else if (answer >= 14f && answer < 15f)
-        {
-            Debug.Log("Close!");
-            modelController.errorEventChannel.RaiseEvent(3);
-            countUp.timeLabel.color = Color.red;
-        }
-        else if (answer < targetSpeed && answer > 0f)
-        {
-            Debug.Log("Less Than");
-            modelController.errorEventChannel.RaiseEvent(0);
-            countUp.timeLabel.color = Color.red;
-        }
-        else if (answer > 15f && answer <= 16.6f)
-        {
-            Debug.Log("Close!");
-            modelController.errorEventChannel.RaiseEvent(2);
-            countUp.timeLabel.color = Color.red;
-        }
-        else // answer > targetSpeed
-        {
-            Debug.Log("Greater Than");
-            modelController.errorEventChannel.RaiseEvent(1);
-            countUp.timeLabel.color = Color.red;
-        }
+        // if (answer < 0f)
+        // {
+        //     Debug.Log("Non-positive");
+        //     modelController.errorEventChannel.RaiseEvent(4);
+        //     countUp.timeLabel.color = Color.red;
+        // }
+        // else if (Mathf.Approximately(userRounded, targetRounded))
+        // {
+        //     Debug.Log("Success");
+        //     modelController.finishedEventChannel.RaiseEvent();
+        //     countUp.timeLabel.color = Color.green;
+        // }
+        // else if (answer >= 14f && answer < 15f)
+        // {
+        //     Debug.Log("Close!");
+        //     modelController.errorEventChannel.RaiseEvent(3);
+        //     countUp.timeLabel.color = Color.red;
+        // }
+        // else if (answer < targetSpeed && answer > 0f)
+        // {
+        //     Debug.Log("Less Than");
+        //     modelController.errorEventChannel.RaiseEvent(0);
+        //     countUp.timeLabel.color = Color.red;
+        // }
+        // else if (answer > 15f && answer <= 16.6f)
+        // {
+        //     Debug.Log("Close!");
+        //     modelController.errorEventChannel.RaiseEvent(2);
+        //     countUp.timeLabel.color = Color.red;
+        // }
+        // else // answer > targetSpeed
+        // {
+        //     Debug.Log("Greater Than");
+        //     modelController.errorEventChannel.RaiseEvent(1);
+        //     countUp.timeLabel.color = Color.red;
+        // }
 
         _isDrivingDistance = false;
     }

@@ -8,6 +8,11 @@ public class Q10PersonMove : MonoBehaviour
     [SerializeField] private float sideLength = 100f;
     [SerializeField] private float speed = 3f;
     [SerializeField] private float pauseTime = 0.5f;
+
+    [Header("Movement Frame (optional)")]
+    [Tooltip("If set, the square path follows this transform's rotation.")]
+    [SerializeField] private Transform movementFrame;
+
     private FinishedEventChannelSO finishedChannel;
 
     private void Start()
@@ -17,30 +22,29 @@ public class Q10PersonMove : MonoBehaviour
 
     private IEnumerator WalkSquare()
     {
-        // Define the four directions: north, east, south, west
-        Vector3[] directions = {
-            Vector3.back,
-            Vector3.left,
-            Vector3.forward,
-            Vector3.right
-        };
+        // Choose the frame to derive world directions from
+        Transform frame = movementFrame != null ? movementFrame
+                         : (transform.root != null ? transform.root : transform);
 
-        // Loop through each leg
+        // Directions relative to the chosen frame
+        Vector3 north = frame.TransformDirection(Vector3.forward).normalized;
+        Vector3 east  = frame.TransformDirection(Vector3.right).normalized;
+        Vector3 south = frame.TransformDirection(Vector3.back).normalized;
+        Vector3 west  = frame.TransformDirection(Vector3.left).normalized;
+
+        Vector3[] directions = {north, east, south, west};
+
         foreach (var dir in directions)
         {
-            // Face the direction and start walking
             personController.RotateTo(dir);
             personController.PlayWalkingAnimation(true);
 
-            // Move the specified side length
             yield return personController.Move(dir, sideLength, speed);
 
-            // Stop walking and pause
             personController.PlayWalkingAnimation(false);
             yield return new WaitForSeconds(pauseTime);
         }
 
-        // Finished the square, raise Q10 popup event
         finishedChannel?.RaiseEvent();
     }
 }

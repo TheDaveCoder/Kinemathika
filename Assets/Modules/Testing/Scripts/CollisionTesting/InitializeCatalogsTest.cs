@@ -18,9 +18,9 @@ public class InitializeCatalogsTest : MonoBehaviour
     [SerializeField] private int QuestionNumber = 1;
     [SerializeField] private GameObject ModelConnector;
     [SerializeField] private Test_SimController UIControls;
-    private string PartAPath = "https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartA/catalog_PartA_0.1.0.bin";
-    private string PartBPath = "https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartB/catalog_PartB_0.1.0.bin";
-    private string PartCPath = "https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartC/catalog_PartC_0.1.0.bin";
+    // private string PartAPath = "https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartA/catalog_PartA_0.1.0.bin";
+    private string PartBPath = "https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartB_Android/catalog_PartB_Android_0.1.0.bin";
+    private string PartCPath = "https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartC_Android/catalog_PartC_Android_0.1.0.bin";
     private string chosenPath = "";
     private Dictionary<string, string> catalogs;
     public GameObject model;
@@ -30,7 +30,7 @@ public class InitializeCatalogsTest : MonoBehaviour
         // Initialize
         catalogs = new Dictionary<string, string>
         {
-            { "test", PartAPath },
+            // { "test", PartAPath },
             { "just", PartBPath },
             { "raph", PartCPath }
         };

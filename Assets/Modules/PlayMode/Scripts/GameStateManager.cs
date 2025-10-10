@@ -17,6 +17,7 @@ public class GameStateManager : MonoBehaviour
     [SerializeField] private TMP_Text _timeStat;
     public void HandleQuestionCompleted(Action onComplete = null)
     {
+        _initConnector.PlaySoundChannel.RaiseEvent("correct");
         StartCoroutine(ShowQuestionCompletePanel(onComplete));
     }
 
@@ -100,11 +101,11 @@ public class GameStateManager : MonoBehaviour
             int formattedProblem = int.Parse(problemId.Substring(1));
             if (totalAttempts > 1)
             {
-                _successMessage.text = "Perfect Attempt!";
+                _successMessage.text = "Nice Work!";
             }
             else
             {
-                _successMessage.text = "Nice Work!";
+                _successMessage.text = "Perfect Attempt!";
             }
             string submessage = _successSubMessage.text;
             submessage = submessage.Replace("%QUESNO%", formattedProblem.ToString());

@@ -12,16 +12,21 @@ public class Q1PersonMove : MonoBehaviour
     private ErrorEventChannelSO errorEventChannel;
     [SerializeField] private List<GameObject> popups = new List<GameObject>();
 
-    float constantMultiplier = 0.3f; // Adjust this multiplier to change the speed of the person
-    float collisionThreshold = 130.1f; // Threshold for playing hit animation
+    // Assign the rotated container (whole model) here in the Inspector.
+    // If left null, it falls back to the root transform.
+    [Header("Movement Frame (optional)")]
+    [SerializeField] private Transform movementFrame;
+
+    float constantMultiplier = 0.3f;     // Adjust this multiplier to change the speed of the person
+    float collisionThreshold = 130.1f;   // Threshold for playing hit animation
 
     private void Start()
     {
-        constantMultiplier *= transform.parent.localScale.x; // Adjust based on parent scale
+        constantMultiplier *= transform.parent != null ? transform.parent.localScale.x : 1f; // Adjust based on parent scale
         if (modelController)
         {
             playingEventChannel = modelController.playingEventChannel;
-            errorEventChannel = modelController.errorEventChannel;
+            errorEventChannel   = modelController.errorEventChannel;
             playingEventChannel.OnEventRaised += HandlePlay;
         }
         else
@@ -44,13 +49,13 @@ public class Q1PersonMove : MonoBehaviour
         {
             distanceTracker.SetDisplay(totalDistance);
         }
-        
+
         isPlaying = true;
         personController.PlayWalkingAnimation(true);
         Debug.Log($"User entered total distance: {totalDistance} meters");
 
-        // Base speed without timeScale (will add timeScale during movement)
-        float speed = 3f * constantMultiplier * distanceTracker.timeScale;
+        // Base speed (already includes timeScale once)
+        float speed = 3f * constantMultiplier * (distanceTracker != null ? distanceTracker.timeScale : 1f);
 
         // Check if input exceeds threshold to trigger hit animation
         if (totalDistance >= collisionThreshold)
@@ -63,49 +68,50 @@ public class Q1PersonMove : MonoBehaviour
 
     private IEnumerator Walk(float totalDistance, float speed, float rawUserInput)
     {
-        float eastTarget = 80f * constantMultiplier;
-        float northTarget = 50f * constantMultiplier;
+        float eastTarget      = 80f  * constantMultiplier;
+        float northTarget     = 50f  * constantMultiplier;
         float correctDistance = 130f * constantMultiplier;
 
-        // Step 1: Walk East - Apply timeScale like in C2Q4PersonMove
-        float eastToWalk = Mathf.Min(totalDistance, eastTarget);
-        personController.RotateTo(Vector3.right);
-        // Use timeScale from distanceTracker as a multiplier, just like in C2Q4
-        yield return StartCoroutine(personController.Move(Vector3.right, eastToWalk, 
-                                    speed * distanceTracker.timeScale));
+        // Use the rotated container (movement frame) to compute world directions.
+        Transform frame = movementFrame != null ? movementFrame
+                         : (transform.root != null ? transform.root : transform);
 
-        // Step 2: Walk North if possible - Apply timeScale like in C2Q4PersonMove
+        // World-space directions that follow the container's rotation
+        Vector3 eastWorld  = frame.TransformDirection(Vector3.right).normalized;
+        Vector3 northWorld = frame.TransformDirection(Vector3.forward).normalized;
+
+        // Step 1: Walk "East" relative to the rotated frame
+        float eastToWalk = Mathf.Min(totalDistance, eastTarget);
+        personController.RotateTo(eastWorld);
+        yield return StartCoroutine(personController.Move(eastWorld, eastToWalk, speed));
+
+        // Step 2: Then walk "North" relative to the rotated frame
         if (totalDistance > eastTarget)
         {
-            float remaining = totalDistance - eastTarget;
-            float northToWalk = Mathf.Min(remaining, northTarget);
-            personController.RotateTo(Vector3.forward);
-            yield return StartCoroutine(personController.Move(Vector3.forward, northToWalk, 
-                                      speed * distanceTracker.timeScale));
+            float remaining    = totalDistance - eastTarget;
+            float northToWalk  = Mathf.Min(remaining, northTarget);
+            personController.RotateTo(northWorld);
+            yield return StartCoroutine(personController.Move(northWorld, northToWalk, speed));
         }
 
-        // Step 3: Check if we need to trigger hit animation based on raw input
+        // Step 3: Check hit animation based on raw input
         if (rawUserInput >= collisionThreshold)
         {
             personController.PlayHitAnimation();
             personController.hasHitTrashBin = true;
             popups.ForEach(popup => popup.SetActive(true));
             Debug.Log($"Hit animation played because answer {rawUserInput} is >= {collisionThreshold}");
-            
-            if (distanceTracker != null)
-            {
-                distanceTracker.StopTracking();
-            }
+
+            if (distanceTracker != null) distanceTracker.StopTracking();
         }
         else if (totalDistance > correctDistance)
         {
             float overrunDistance = totalDistance - correctDistance;
-            personController.RotateTo(Vector3.forward);
-            yield return StartCoroutine(personController.Move(Vector3.forward, overrunDistance, 
-                                      speed * distanceTracker.timeScale));
+            personController.RotateTo(northWorld);
+            yield return StartCoroutine(personController.Move(northWorld, overrunDistance, speed));
         }
 
-        // Wait a frame to ensure distance updates (like in C2Q4)
+        // Wait a frame to ensure distance updates
         yield return null;
 
         personController.PlayWalkingAnimation(false);
@@ -119,7 +125,7 @@ public class Q1PersonMove : MonoBehaviour
         }
         else if (Mathf.Approximately(totalDistance, correctDistance))
         {
-            // Correct distance - Force exact display like in C2Q4
+            // Correct distance - Force exact display
             distanceTracker.SetDisplay(130f);
             distanceTracker.textGO.color = Color.green;
             modelController.finishedEventChannel.RaiseEvent();

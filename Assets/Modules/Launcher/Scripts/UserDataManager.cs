@@ -186,7 +186,9 @@ public class UserDataManager : MonoBehaviour
         var updateTsOp = _loadedState.AddData(("timestamp", DateTime.UtcNow));
         await updateTsOp.task;
         // Attempt upload
-        _ = UploadCachedAttempts();
+        bool online = await InternetConnectionTester.HasInternetAsync();
+        if (online)
+            _ = UploadCachedAttempts();
     }
 
     private async Task SaveUserProgress(string conceptId, string problemId)
@@ -226,7 +228,9 @@ public class UserDataManager : MonoBehaviour
         var updateTsOp = _loadedState.AddData(("timestamp", DateTime.UtcNow));
         await updateTsOp.task;
         // Attempt upload
-        _ = SyncUserProgress();
+        bool online = await InternetConnectionTester.HasInternetAsync();
+        if (online)
+            _ = SyncUserProgress();
     }
 
 
@@ -276,10 +280,8 @@ public class UserDataManager : MonoBehaviour
             await SetAdditionalPrefs();
 
             // Run sync operations in parallel where possible
-            var progressTask = SyncUserProgress();
-            var levelsTask = RefreshAvailableLevels();
-
-            await Task.WhenAll(progressTask, levelsTask);
+            await RefreshAvailableLevels();
+            await SyncUserProgress();
 
             // Upload cached attempts (sequential after progress sync)
             await UploadCachedAttempts();
@@ -393,6 +395,14 @@ public class UserDataManager : MonoBehaviour
                 Debug.Log($" - Concept: {prog.concept_id}, Completed: {prog.completed_problems}, Last Updated: {prog.last_updated}");
             }
 
+            // Load available levels for concept completion checks
+            var availLevelsLoadOp = _loadedState.GetData<List<AvailableLevel>>("availableLevels");
+            await availLevelsLoadOp.task;
+            List<List<AvailableLevel>> availableConcepts = availLevelsLoadOp.Result
+                .GroupBy(lvl => lvl.concept_id)
+                .Select(g => g.ToList())
+                .ToList();
+
             // Merge progress data
             var finalProgress = MergeProgressData(cachedProgress, onlineProgress);
             foreach (var prog in finalProgress)
@@ -411,10 +421,12 @@ public class UserDataManager : MonoBehaviour
             string currentConcept = "";
             foreach (var progress in onlineProgress)
             {
+                var currentConceptLevelCount = availableConcepts.Find(c => c[0].concept_id == progress.concept_id)?.Count;
                 List<string> completedProblems = progress.completed_problems.Split(", ").ToList();
-                if (completedProblems.Count != 12 || completedProblems.Count != 15)
+                if (completedProblems.Count != currentConceptLevelCount)
                 {
                     currentConcept = progress.concept_id;
+                    Debug.Log($"Concept {progress.concept_id} is incomplete. at {currentConceptLevelCount} and {completedProblems.Count}");
                     break;
                 }
             }

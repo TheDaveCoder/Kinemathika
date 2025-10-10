@@ -1,93 +1,69 @@
 using UnityEngine;
 using System.Collections;
-using System.Collections.Generic;
 
 public class Q1PersonController : MonoBehaviour
 {
-    public Animator animator;
-    private Vector3 startPosition;
-    private Quaternion startRotation;
-    public bool hasHitTrashBin = false;
+    [Header("Animation")]
+    [SerializeField] private Animator animator;
+    [SerializeField] private string walkBool = "IsWalking";
+    [SerializeField] private string hitTrigger = "IsHit";
 
-    private ErrorEventChannelSO errorEventChannel;
-    [SerializeField] private ModelController modelController;
-    [SerializeField] private Q1DistanceTracker distanceTracker;
-    [SerializeField] private List<GameObject> popups = new List<GameObject>();
-    void Start()
+    [Header("Physics (optional)")]
+    [SerializeField] private Rigidbody rb; // if present and non-kinematic, will use MovePosition
+
+    [HideInInspector] public bool hasHitTrashBin = false;
+
+    // Face a world-space direction (derived from the rotated container)
+    public void RotateTo(Vector3 worldDirection)
     {
-        startPosition = transform.position;
-        startRotation = transform.rotation;
-        if (modelController != null)
-        {
-            errorEventChannel = modelController?.errorEventChannel;
-        }
-        else
-        {
-            Debug.LogWarning("ErrorEventChannel is not assigned in Q1PersonController.");
-        }
-    }
-    public void RotateTo(Vector3 direction)
-    {
-        if (direction == Vector3.right)
-            transform.rotation = Quaternion.Euler(0, 90, 0);
-        else if (direction == Vector3.left)
-            transform.rotation = Quaternion.Euler(0, -90, 0);
-        else if (direction == Vector3.forward)
-            transform.rotation = Quaternion.Euler(0, 0, 0);
-        else if (direction == Vector3.back)
-            transform.rotation = Quaternion.Euler(0, 180, 0);
+        worldDirection.y = 0f; // keep upright
+        if (worldDirection.sqrMagnitude < 1e-6f) return;
+        transform.rotation = Quaternion.LookRotation(worldDirection, Vector3.up);
     }
 
-    public IEnumerator Move(Vector3 direction, float distance, float speed, float timeScale = 1.0f)
+    // Move along a world-space direction for a distance, at speed (m/s)
+    public IEnumerator Move(Vector3 worldDirection, float distance, float speed)
     {
+        if (speed <= 0f || distance <= 0f) yield break;
+
+        Vector3 dir = worldDirection;
+        dir.y = 0f;
+        if (dir.sqrMagnitude < 1e-6f) yield break;
+        dir.Normalize();
+
         float moved = 0f;
+
         while (moved < distance && !hasHitTrashBin)
         {
-            float step = speed * Time.deltaTime * timeScale;
+            float step = speed * Time.deltaTime;
             float remaining = distance - moved;
+            if (step > remaining) step = remaining;
 
-            if (step > remaining)
-                step = remaining;
+            if (rb != null && !rb.isKinematic)
+            {
+                // Physics-friendly movement
+                rb.MovePosition(rb.position + dir * step);
+            }
+            else
+            {
+                // Transform-based movement
+                transform.position += dir * step; // Space.World
+            }
 
-            transform.position += direction * step;
             moved += step;
             yield return null;
         }
     }
 
-    public void PlayWalkingAnimation(bool isWalking)
+    public void PlayWalkingAnimation(bool walking)
     {
-        animator?.SetBool("IsWalking", isWalking);
-        animator?.SetFloat("Speed", isWalking ? distanceTracker.timeScale : 1f );
+        if (animator && !string.IsNullOrEmpty(walkBool))
+            animator.SetBool(walkBool, walking);
     }
 
     public void PlayHitAnimation()
     {
-        animator?.SetTrigger("IsHit");
-    }
-
-    private void OnCollisionEnter(Collision collision)
-    {
-        // Don't use tag-based detection, but keep method for compatibility
-        if (!hasHitTrashBin && ShouldTriggerCollision(collision.gameObject))
-        {
-            hasHitTrashBin = true;
-            PlayHitAnimation();
-            errorEventChannel?.RaiseEvent(2);
-            popups.ForEach(popup => popup.SetActive(true));
-            Debug.Log("Person collided with obstacle!");
-        }
-    }
-
-    private bool ShouldTriggerCollision(GameObject obj)
-    {
-        // Check by name (if you still want some object-based collision)
-        if (obj.name.Contains("Trash") || obj.name.Contains("Bin") || obj.name.Contains("Obstacle"))
-            return true;
-            
-        // Or use layer if you prefer
-        // return obj.layer == LayerMask.NameToLayer("Obstacles");
-        
-        return false;
+        if (animator && !string.IsNullOrEmpty(hitTrigger))
+            animator.SetTrigger(hitTrigger);
     }
 }

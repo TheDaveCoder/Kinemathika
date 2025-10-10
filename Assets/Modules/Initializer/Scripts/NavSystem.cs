@@ -5,6 +5,7 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
+using UnityEngine.XR.ARFoundation;
 
 public class NavigationSystem : MonoBehaviour
 {
@@ -69,6 +70,7 @@ public class NavigationSystem : MonoBehaviour
         if (payload.key == "playmode" && payload.previousKey == "home")
         {
             cameraEventSystem.SetActive(false);
+
         }
         else if (payload.key == "home" && payload.previousKey == "playmode")
         {
@@ -93,9 +95,14 @@ public class NavigationSystem : MonoBehaviour
 
     private IEnumerator SwitchSceneRoutine(SwitchPayload payload)
     {
+        foreach (var hand in loadedScenes.Values)
+        {
+            Debug.Log("Currently loaded scene: " + hand.Result.Scene.name);
+        }
         // Unload previous scene if it was loaded
         if (!string.IsNullOrEmpty(payload.previousKey) && loadedScenes.TryGetValue(payload.previousKey, out var handle))
         {
+            Debug.Log("Unloading previous scene: " + payload.previousKey);
             var unloadOp = Addressables.UnloadSceneAsync(handle, true);
             yield return unloadOp;
             loadedScenes.Remove(payload.previousKey);

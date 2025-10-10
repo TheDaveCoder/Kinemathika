@@ -264,7 +264,11 @@ public class ARPlacementController : MonoBehaviour
         _spawnedUserInteractible.transform.position = _spawnedConnector.transform.position;
         _spawnedUserInteractible.transform.rotation = _spawnedConnector.transform.rotation;
         // Refresh Materials
-        StartCoroutine(RefreshMaterials());
+        // if (Application.platform == RuntimePlatform.WindowsEditor)
+        // {
+        //     Debug.Log("Running on windows editor");
+        //     StartCoroutine(RefreshMaterials());
+        // }
         _spawnedConnector.SetActive(true);
     }
 

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Collections;
 using UnityEngine;
 using System;
+
 public class C2Q51PersonMove : MonoBehaviour
 {
     private bool isPlaying = false;
@@ -16,8 +17,12 @@ public class C2Q51PersonMove : MonoBehaviour
 
     [Header("Movement Settings")]
     [SerializeField] float Distance = 200f; // meters
-    [SerializeField] float Time = 180f; // seconds (3 minutes)
-    
+    [SerializeField] float Time = 180f;     // seconds (3 minutes)
+
+    [Header("Movement Frame (optional)")]
+    [Tooltip("Assign the rotated container (whole model). If null, falls back to scene root.")]
+    [SerializeField] private Transform movementFrame;
+
     private void Start()
     {
         if (modelController)
@@ -28,68 +33,67 @@ public class C2Q51PersonMove : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("ModelController is not assigned in Q5PersonMove.");
+            Debug.LogWarning("ModelController is not assigned in C2Q51PersonMove.");
         }
     }
-    
+
     void OnDestroy()
     {
         if (playingEventChannel != null)
-        {
             playingEventChannel.OnEventRaised -= HandlePlay;
-        }
     }
-    
+
     private void HandlePlay(float userSpeed)
     {
         if (userSpeed < 0)
         {
             errorEventChannel.RaiseEvent(4);
-            countUp.timeLabel.color = Color.red;
+            if (countUp != null) countUp.timeLabel.color = Color.red;
             return;
         }
 
-        // Round to 2 decimal places for consistent comparison
         float correctSpeed = (float)Math.Round(Distance / Time, 2);
         float userRounded = (float)Math.Round(userSpeed, 2);
 
         if (countUp != null)
-        {
             countUp.ConfigureAndStartUp(Distance, true);
-        }
 
         isPlaying = true;
         personController.PlayJoggingAnimation(true);
 
-        // Use the user input as speed!
         StartCoroutine(Jog(userSpeed, correctSpeed, userRounded));
     }
 
     private IEnumerator Jog(float userSpeed, float correctSpeed, float userRounded)
     {
-        // MOVEMENT NORTH ONLY
-        Debug.Log($"Starting movement: {Distance}m in {Time}s at speed {userSpeed}m/s");
-        personController.RotateTo(Vector3.forward);
-        yield return StartCoroutine(personController.Move(Vector3.forward, Distance * constantMultiplier, userSpeed * constantMultiplier * countUp.timeScale));
+        // Build forward direction from the rotated container
+        Transform frame = movementFrame != null ? movementFrame
+                         : (transform.root != null ? transform.root : transform);
 
-        // Check final time and give feedback
-        double elapsedSeconds = countUp.GetElapsedSeconds();
-        countUp.StopTimer();
+        Vector3 forwardWorld = frame.TransformDirection(Vector3.forward).normalized;
+
+        // MOVEMENT (forward relative to rotated frame)
+        Debug.Log($"Starting movement: {Distance}m in {Time}s at speed {userSpeed}m/s");
+        personController.RotateTo(forwardWorld);
+        yield return StartCoroutine(personController.Move(forwardWorld, Distance * constantMultiplier, userSpeed * constantMultiplier * (countUp != null ? countUp.timeScale : 1f)));
+
+        // Finalize timer
+        double elapsedSeconds = countUp != null ? countUp.GetElapsedSeconds() : 0.0;
+        if (countUp != null) countUp.StopTimer();
 
         // Wait a frame to ensure timer updates after movement
         yield return null;
 
-        // Logic for timer color and feedback
+        // Feedback
         if (userSpeed < 0f)
         {
             Debug.Log("Non-positive");
             modelController.errorEventChannel.RaiseEvent(4);
-            countUp.timeLabel.color = Color.red;
+            if (countUp != null) countUp.timeLabel.color = Color.red;
         }
         else if (userRounded == correctSpeed)
         {
-            // Exactly correct speed (comparing rounded values)
-            countUp.timeLabel.color = Color.green;
+            if (countUp != null) countUp.timeLabel.color = Color.green;
             Debug.Log($"Perfect: User entered {userRounded}, correct answer is {correctSpeed}");
             modelController.finishedEventChannel.RaiseEvent();
         }
@@ -97,30 +101,27 @@ public class C2Q51PersonMove : MonoBehaviour
         {
             Debug.Log($"Close! User entered {userRounded}, correct answer is {correctSpeed}");
             modelController.errorEventChannel.RaiseEvent(3);
-            countUp.timeLabel.color = Color.red;
+            if (countUp != null) countUp.timeLabel.color = Color.red;
         }
         else if (userRounded > correctSpeed * 0.9f && userRounded < correctSpeed)
         {
             Debug.Log($"Close! User entered {userRounded}, correct answer is {correctSpeed}");
             modelController.errorEventChannel.RaiseEvent(3);
-            countUp.timeLabel.color = Color.red;
+            if (countUp != null) countUp.timeLabel.color = Color.red;
         }
         else if (userRounded < correctSpeed)
         {
-            // Timer will keep counting until distance is reached, but it took too long
-            countUp.timeLabel.color = Color.red;
+            if (countUp != null) countUp.timeLabel.color = Color.red;
             Debug.Log($"Too slow: User entered {userRounded}, correct answer is {correctSpeed}");
-            modelController.errorEventChannel.RaiseEvent(1);
+            modelController.errorEventChannel.RaiseEvent(0);
         }
         else if (userRounded > correctSpeed)
         {
-            // Arrived before expected time
-            countUp.timeLabel.color = Color.red;
+            if (countUp != null) countUp.timeLabel.color = Color.red;
             Debug.Log($"Too fast: User entered {userRounded}, correct answer is {correctSpeed}");
-            modelController.errorEventChannel.RaiseEvent(0);
+            modelController.errorEventChannel.RaiseEvent(1);
         }
-    
-        // Stop the Jog animation
+
         personController.PlayJoggingAnimation(false);
         isPlaying = false;
     }

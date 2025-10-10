@@ -10,6 +10,7 @@ public class Q9PersonController : MonoBehaviour
 
     private ErrorEventChannelSO errorEventChannel;
     [SerializeField] private ModelController modelController;
+    [SerializeField] private List<GameObject> popups = new List<GameObject>();
     void Start()
     {
         startPosition = transform.position;
@@ -20,21 +21,17 @@ public class Q9PersonController : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("ErrorEventChannel is not assigned in Q9PersonController.");
+            Debug.LogWarning("ErrorEventChannel is not assigned in Q2PersonController.");
         }
     }
-    public void RotateTo(Vector3 direction)
+    public void RotateTo(Vector3 worldDirection)
     {
-        if (direction == Vector3.right)
-            transform.rotation = Quaternion.Euler(0, 90, 0);
-        else if (direction == Vector3.left)
-            transform.rotation = Quaternion.Euler(0, -90, 0);
-        else if (direction == Vector3.forward)
-            transform.rotation = Quaternion.Euler(0, 0, 0);
-        else if (direction == Vector3.back)
-            transform.rotation = Quaternion.Euler(0, 180, 0);
+        worldDirection.y = 0f; // keep upright
+        if (worldDirection.sqrMagnitude < 1e-6f) return;
+        transform.rotation = Quaternion.LookRotation(worldDirection, Vector3.up);
     }
 
+    // Move along a world-space direction for a distance, at speed (m/s)
     public IEnumerator Move(Vector3 direction, float distance, float speed)
     {
         float moved = 0f;

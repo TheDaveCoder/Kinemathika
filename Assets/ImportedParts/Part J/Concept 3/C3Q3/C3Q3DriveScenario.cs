@@ -8,23 +8,29 @@ public class C3Q3DriveScenario : MonoBehaviour
     [SerializeField] private C3Q3CountUpTimer countUp; 
 
     [Header("Acceleration Problem Settings")]
-    [SerializeField] private float initialSpeed = 0f; // m/s (starts at rest)
-    [SerializeField] private float finalSpeed = 10f;  // m/s
-    [SerializeField] private float accelerationTime = 4f; // seconds
+    [SerializeField] private float initialSpeed = 0f;           // m/s (starts at rest)
+    [SerializeField] private float finalSpeed = 10f;            // m/s (target if user is correct)
+    [SerializeField] private float accelerationTime = 4f;       // seconds
+    [SerializeField] private float collisionStopDelay = 1f;     // seconds to decelerate after collision
+    [SerializeField] private float negativeInputDistance = 2f;  // meters to move for negative input
 
     private PlayingEventChannelSO playingEventChannel;
     private float correctAcceleration;
     private bool hasCheckedAnswer = false;
+    private bool hasCollided = false;
+    private float collisionTime = 0f;
 
     private void Start()
     {
         if (modelController)
         {
             playingEventChannel = modelController.playingEventChannel;
-            playingEventChannel.OnEventRaised += HandlePlay;
+            if (playingEventChannel != null)
+                playingEventChannel.OnEventRaised += HandlePlay;
         }
-        // Calculate the correct acceleration (positive for acceleration)
-        correctAcceleration = (finalSpeed - initialSpeed) / accelerationTime;
+
+        // a = (vf - vi) / t
+        correctAcceleration = (finalSpeed - initialSpeed) / Mathf.Max(0.0001f, accelerationTime);
         Debug.Log($"Correct acceleration: {correctAcceleration} m/s²");
     }
 
@@ -39,150 +45,213 @@ public class C3Q3DriveScenario : MonoBehaviour
     private void HandlePlay(float userAnswer)
     {
         hasCheckedAnswer = false;
-        
-        // User enters acceleration as answer
+        hasCollided = false;
+        collisionTime = 0f;
+
         if (countUp)
         {
             countUp.ResetTimerTo(0, 0, 0);
             countUp.ConfigureAndStartUp(userAnswer, startNow: true);
         }
-        
-        // Start the acceleration scenario using the USER'S acceleration value
+
+        // Handle negative input directly here (backward nudge), do not run the scenario
+        if (userAnswer < 0f)
+        {
+            // Backward movement preview
+            vehicleDriver.MoveInstantSpeed(-2f, negativeInputDistance);
+
+            // Grade immediately (event 4) and color UI
+            modelController?.errorEventChannel.RaiseEvent(4);
+            if (countUp)
+            {
+                countUp.timeLabel.color = Color.red;
+                countUp.speedLabel.color = Color.red;
+                countUp.accelerationLabel.color = Color.red;
+            }
+
+            return;
+        }
+
+        // Positive inputs -> run the acceleration scenario
         StartCoroutine(RunScenario(userAnswer));
     }
 
     private IEnumerator RunScenario(float userAcceleration)
     {
-        // Important: We'll use the USER'S acceleration input to demonstrate what happens
-        Debug.Log($"Starting acceleration from {initialSpeed} m/s to {finalSpeed} m/s using user's acceleration: {userAcceleration} m/s²");
-        
+        Debug.Log($"Starting acceleration from {initialSpeed} m/s to {finalSpeed} m/s in {accelerationTime} seconds");
+
         float startTime = Time.time;
         float currentSpeed = initialSpeed;
         float elapsedTime = 0f;
-        bool reachedFinalSpeed = false;
-        float timeWhenReachedFinal = 0f;
-        float maxTime = 10f; // Safety limit to prevent infinite loops
-        
-        // Start the timer for the acceleration portion
+
+        // Start timekeeping
         if (countUp) countUp.StartTimer();
-        
-        // Set initial speed
-        vehicleDriver.SetInstantSpeed(initialSpeed);
-        
-        // Run until we reach 10 m/s OR hit the safety time limit
-        while (!reachedFinalSpeed && elapsedTime < maxTime)
+
+        bool isDecelerating = false;
+        float decelerationStartTime = 0f;
+        float decelerationInitialSpeed = 0f; // speed at the instant of collision (used for final display if collision occurs)
+
+        while (elapsedTime < accelerationTime)
         {
             elapsedTime = Time.time - startTime;
-            
-            // Use the USER'S acceleration value to calculate speed
-            currentSpeed = initialSpeed + userAcceleration * elapsedTime;
-            
-            // Check if we've reached final speed
-            if (currentSpeed >= finalSpeed)
+
+            if (!hasCollided)
             {
-                reachedFinalSpeed = true;
-                timeWhenReachedFinal = elapsedTime;
-                Debug.Log($"Reached final speed of {finalSpeed} m/s in {timeWhenReachedFinal:F2} seconds");
-                
-                // Cap speed at final speed
-                currentSpeed = finalSpeed;
-            }
-            
-            // Set the instantaneous speed
-            vehicleDriver.SetInstantSpeed(currentSpeed);
-            
-            yield return null;
-        }
-        
-        // Stop the timer when we reach 10 m/s
-        if (countUp) 
-        {
-            // Make sure the timer shows the exact time when we reached the final speed
-            countUp.ForceTimerValue(timeWhenReachedFinal);
-            countUp.StopTimer();
-        }
-        
-        // Set final speed to exactly 10 m/s
-        vehicleDriver.SetInstantSpeed(finalSpeed);
-        
-        // Evaluate the result
-        if (reachedFinalSpeed)
-        {
-            if (Mathf.Approximately(timeWhenReachedFinal, accelerationTime))
-            {
-                // Perfect! Reached 10 m/s at exactly 4 seconds
-                Debug.Log("Perfect! Reached final speed at exactly the target time.");
-            }
-            else if (timeWhenReachedFinal < accelerationTime)
-            {
-                // Too fast - reached 10 m/s before 4 seconds
-                Debug.Log($"Too fast! Reached final speed at {timeWhenReachedFinal:F2}s instead of {accelerationTime}s");
+                // v(t) = vi + a*t
+                currentSpeed = initialSpeed + userAcceleration * elapsedTime;
             }
             else
             {
-                // Too slow - reached 10 m/s after 4 seconds
-                Debug.Log($"Too slow! Reached final speed at {timeWhenReachedFinal:F2}s instead of {accelerationTime}s");
+                // Collision path: start decelerating to 0 over collisionStopDelay
+                if (!isDecelerating)
+                {
+                    isDecelerating = true;
+                    decelerationStartTime = elapsedTime;
+                    decelerationInitialSpeed = currentSpeed; // freeze speed at collision moment for final display
+                    collisionTime = elapsedTime;
+                }
+
+                float decelElapsed = elapsedTime - decelerationStartTime;
+                float t = Mathf.Clamp01(decelElapsed / collisionStopDelay);
+                currentSpeed = Mathf.Lerp(decelerationInitialSpeed, 0f, t);
+
+                if (t >= 1f)
+                {
+                    currentSpeed = 0f;
+                    break;
+                }
             }
+
+            // Apply to vehicle and UI each frame
+            vehicleDriver.SetInstantSpeed(currentSpeed);
+            if (countUp != null)
+                countUp.UpdateSpeedDisplay(currentSpeed);
+
+            yield return null;
         }
-        else
+
+        // Compute final values for UI
+        float timerValue = hasCollided ? collisionTime + collisionStopDelay : accelerationTime;
+
+        // Final velocity we want to DISPLAY on the UI after the run:
+        // - If collision occurred: show the speed at the instant of collision.
+        // - Otherwise: show the analytic final speed after the full acceleration duration.
+        float finalDisplaySpeed = hasCollided
+            ? Mathf.Max(0f, decelerationInitialSpeed)
+            : initialSpeed + userAcceleration * accelerationTime;
+
+        // Finalize timer
+        if (countUp)
         {
-            // Never reached 10 m/s (very low acceleration)
-            Debug.Log($"Acceleration too low! Only reached {currentSpeed:F2} m/s by safety limit of {maxTime}s");
+            countUp.ForceTimerValue(timerValue);
+            countUp.StopTimer();
         }
-        
-        // Continue at final speed for 1 more second
-        yield return new WaitForSeconds(1f);
-        
-        // Stop the vehicle
+
+        // Stop physics, then overwrite the UI with the final velocity (prevents 0.00 from lingering)
         vehicleDriver.SetInstantSpeed(0f);
-        
-        // Check the user's answer
+        if (countUp != null)
+            countUp.UpdateSpeedDisplay(finalDisplaySpeed);
+
+        // Small pause before grading
+        yield return new WaitForSeconds(2f);
+
         CheckAnswer(userAcceleration);
-        
+
         Debug.Log("Scenario complete!");
     }
-    
+
+    // Collision detection flips the scenario into the decelerating branch
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (!hasCollided)
+        {
+            hasCollided = true;
+            Debug.Log($"Car collided with: {collision.gameObject.name}, starting deceleration.");
+        }
+    }
+
     private void CheckAnswer(float userAnswer)
     {
         if (hasCheckedAnswer) return;
         hasCheckedAnswer = true;
-        
-        // Round values for comparison
+
         float userRounded = Mathf.Round(userAnswer * 100f) / 100f;
         float correctRounded = Mathf.Round(correctAcceleration * 100f) / 100f;
-        
+
         Debug.Log($"User answer: {userAnswer}, Correct: {correctAcceleration}");
         Debug.Log($"User rounded: {userRounded}, Correct rounded: {correctRounded}");
-        
+
+        // Negative input already handled in HandlePlay, but guard here too
+        if (userAnswer < 0f)
+        {
+            modelController?.errorEventChannel.RaiseEvent(4);
+            if (countUp)
+            {
+                countUp.timeLabel.color = Color.red;
+                countUp.speedLabel.color = Color.red;
+                countUp.accelerationLabel.color = Color.red;
+            }
+            return;
+        }
+
         if (userRounded == correctRounded)
         {
             Debug.Log("Success");
-            modelController.finishedEventChannel.RaiseEvent();
-            countUp.timeLabel.color = Color.green;
+            modelController?.finishedEventChannel.RaiseEvent();
+            if (countUp)
+            {
+                countUp.timeLabel.color = Color.green;
+                countUp.speedLabel.color = Color.green;
+                countUp.accelerationLabel.color = Color.green;
+            }
         }
-        else if (userRounded > correctRounded && userRounded <= 3.0f)
+        // Close high (2.50 < a <= 3.00) -> Event 2
+        else if (userRounded > 2.5f && userAnswer <= 3f)
         {
-            Debug.Log("Close!");
-            modelController.errorEventChannel.RaiseEvent(2);
-            countUp.timeLabel.color = Color.red;
+            Debug.Log("Close high (a slightly too large).");
+            modelController?.errorEventChannel.RaiseEvent(2);
+            if (countUp)
+            {
+                countUp.timeLabel.color = Color.red;
+                countUp.speedLabel.color = Color.red;
+                countUp.accelerationLabel.color = Color.red;
+            }
         }
-        else if (userRounded < correctRounded && userRounded >= 2.0f)
-        {
-            Debug.Log("Close!");
-            modelController.errorEventChannel.RaiseEvent(3);
-            countUp.timeLabel.color = Color.red;
-        }
+        // Greater than correct (too large) -> Event 1
         else if (userRounded > correctRounded)
         {
-            Debug.Log("Greater Than");
-            modelController.errorEventChannel.RaiseEvent(1);
-            countUp.timeLabel.color = Color.red;
+            Debug.Log("Too large.");
+            modelController?.errorEventChannel.RaiseEvent(1);
+            if (countUp)
+            {
+                countUp.timeLabel.color = Color.red;
+                countUp.speedLabel.color = Color.red;
+                countUp.accelerationLabel.color = Color.red;
+            }
         }
+        // Close low (2.00 < a < 2.50) -> Event 3
+        else if (userRounded > 2f && userAnswer < 2.5f)
+        {
+            Debug.Log("Close low (a slightly too small).");
+            modelController?.errorEventChannel.RaiseEvent(3);
+            if (countUp)
+            {
+                countUp.timeLabel.color = Color.red;
+                countUp.speedLabel.color = Color.red;
+                countUp.accelerationLabel.color = Color.red;
+            }
+        }
+        // Less than correct -> Event 0
         else if (userRounded < correctRounded)
         {
-            Debug.Log("Less Than");
-            modelController.errorEventChannel.RaiseEvent(0);
-            countUp.timeLabel.color = Color.red;
+            Debug.Log("Too small.");
+            modelController?.errorEventChannel.RaiseEvent(0);
+            if (countUp)
+            {
+                countUp.timeLabel.color = Color.red;
+                countUp.speedLabel.color = Color.red;
+                countUp.accelerationLabel.color = Color.red;
+            }
         }
     }
 }

@@ -12,6 +12,10 @@ public class C2Q5PersonController : MonoBehaviour
     [SerializeField] private ModelController modelController;
     [SerializeField] private C2Q5CountUpTimer countUp;
     [SerializeField] private List<GameObject> popups = new List<GameObject>();
+
+    [Header("Physics (optional)")]
+    [SerializeField] private Rigidbody rb;
+
     void Start()
     {
         startPosition = transform.position;
@@ -22,33 +26,40 @@ public class C2Q5PersonController : MonoBehaviour
         }
         else
         {
-            Debug.LogWarning("ErrorEventChannel is not assigned in Q1PersonController.");
+            Debug.LogWarning("ErrorEventChannel is not assigned in C2Q5PersonController.");
         }
     }
-    public void RotateTo(Vector3 direction)
+
+    // Face a world-space direction (derived from the rotated container)
+    public void RotateTo(Vector3 worldDirection)
     {
-        if (direction == Vector3.right)
-            transform.rotation = Quaternion.Euler(0, 90, 0);
-        else if (direction == Vector3.left)
-            transform.rotation = Quaternion.Euler(0, -90, 0);
-        else if (direction == Vector3.forward)
-            transform.rotation = Quaternion.Euler(0, 0, 0);
-        else if (direction == Vector3.back)
-            transform.rotation = Quaternion.Euler(0, 180, 0);
+        worldDirection.y = 0f; // keep upright
+        if (worldDirection.sqrMagnitude < 1e-6f) return;
+        transform.rotation = Quaternion.LookRotation(worldDirection, Vector3.up);
     }
 
-    public IEnumerator Move(Vector3 direction, float distance, float speed)
+    // Move along a world-space direction for a distance, at speed (m/s)
+    public IEnumerator Move(Vector3 worldDirection, float distance, float speed)
     {
+        if (speed <= 0f || distance <= 0f) yield break;
+
+        Vector3 dir = worldDirection;
+        dir.y = 0f;
+        if (dir.sqrMagnitude < 1e-6f) yield break;
+        dir.Normalize();
+
         float moved = 0f;
         while (moved < distance)
         {
             float step = speed * Time.unscaledDeltaTime;
             float remaining = distance - moved;
+            if (step > remaining) step = remaining;
 
-            if (step > remaining)
-                step = remaining;
+            if (rb != null && !rb.isKinematic)
+                rb.MovePosition(rb.position + dir * step);
+            else
+                transform.position += dir * step;
 
-            transform.position += direction * step;
             moved += step;
             yield return null;
         }
@@ -57,6 +68,6 @@ public class C2Q5PersonController : MonoBehaviour
     public void PlayJoggingAnimation(bool isJogging)
     {
         animator?.SetBool("IsJogging", isJogging);
-        animator?.SetFloat("Speed", isJogging ? countUp.timeScale : 1f );
+        animator?.SetFloat("Speed", isJogging ? countUp.timeScale : 1f);
     }
 }

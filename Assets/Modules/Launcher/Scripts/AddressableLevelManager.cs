@@ -5,10 +5,11 @@ using UnityEngine;
 using UnityEngine.AddressableAssets;
 using System.Linq;
 using UnityEngine.ResourceManagement.AsyncOperations;
-using NUnit.Framework;
 public class AddressableLevelManager : MonoBehaviour
 {
     [SerializeField] private List<RemoteCatalog> RemoteCatalogPaths;
+    [SerializeField] private List<RemoteCatalog> RemoteCatalogPathsAndroid;
+    [SerializeField] private List<RemoteCatalog> RemoteCatalogPathsIos;
     [SerializeField] private InitConnector initConnector;
     private int _loadedCatalogs;
     void Start()
@@ -29,18 +30,21 @@ public class AddressableLevelManager : MonoBehaviour
     {
         try
         {
+            List<RemoteCatalog> chosenCatalog = null;
+            chosenCatalog = RemoteCatalogPathsAndroid;
             // Load Catalogs
-            foreach (var path in RemoteCatalogPaths)
+            foreach (var path in chosenCatalog)
             {
                 var tempHandle = Addressables.LoadContentCatalogAsync(path.CatalogPath, true);
                 await tempHandle.Task;
                 Debug.Log($"Catalog Loaded: {path.CatalogPath}");
                 _loadedCatalogs++;
             }
-            if (_loadedCatalogs == RemoteCatalogPaths.Count)
+            if (_loadedCatalogs == chosenCatalog.Count)
             {
                 Debug.Log("All catalogs loaded successfully.");
                 PlayerPrefs.SetInt("playmode-available", 1);
+                PlayerPrefs.Save();
             }
         }
         catch (Exception ex)
