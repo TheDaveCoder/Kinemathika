@@ -417,28 +417,6 @@ public class UserDataManager : MonoBehaviour
             // Update server with individual PATCH requests
             await UpdateProgressOnServer(finalProgress);
 
-            // Set current concept
-            string currentConcept = "";
-            foreach (var progress in onlineProgress)
-            {
-                var currentConceptLevelCount = availableConcepts.Find(c => c[0].concept_id == progress.concept_id)?.Count;
-                List<string> completedProblems = progress.completed_problems.Split(", ").ToList();
-                if (completedProblems.Count != currentConceptLevelCount)
-                {
-                    currentConcept = progress.concept_id;
-                    Debug.Log($"Concept {progress.concept_id} is incomplete. at {currentConceptLevelCount} and {completedProblems.Count}");
-                    break;
-                }
-            }
-            if (string.IsNullOrEmpty(currentConcept))
-            {
-                PlayerPrefs.SetString("current-concept", "C101");
-            }
-            else
-            {
-                PlayerPrefs.SetString("current-concept", currentConcept);
-            }
-
             Debug.Log($"Progress sync completed: {finalProgress.Count} entries processed.");
             Debug.Log($"Current concept: {PlayerPrefs.GetString("current-concept")}");
         }

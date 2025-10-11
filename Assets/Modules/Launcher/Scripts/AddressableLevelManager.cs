@@ -7,9 +7,8 @@ using System.Linq;
 using UnityEngine.ResourceManagement.AsyncOperations;
 public class AddressableLevelManager : MonoBehaviour
 {
-    [SerializeField] private List<RemoteCatalog> RemoteCatalogPaths;
-    [SerializeField] private List<RemoteCatalog> RemoteCatalogPathsAndroid;
-    [SerializeField] private List<RemoteCatalog> RemoteCatalogPathsIos;
+    [SerializeField] private int _currentPlatformIndex;
+    [SerializeField] private List<RemoteCatalogGroup> RemoteCatalogs;
     [SerializeField] private InitConnector initConnector;
     private int _loadedCatalogs;
     void Start()
@@ -31,7 +30,7 @@ public class AddressableLevelManager : MonoBehaviour
         try
         {
             List<RemoteCatalog> chosenCatalog = null;
-            chosenCatalog = RemoteCatalogPathsAndroid;
+            chosenCatalog = RemoteCatalogs[_currentPlatformIndex].remoteCatalogs;
             // Load Catalogs
             foreach (var path in chosenCatalog)
             {

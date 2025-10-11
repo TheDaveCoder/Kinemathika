@@ -7,6 +7,7 @@ using System;
 
 public class ARPlacementController : MonoBehaviour
 {
+    [SerializeField] private bool _isWindowsEditor = true;
     [SerializeField] private LevelHandle _levelHandle;
     [Header("UI References")]
     [SerializeField] private GameObject guideScanGO;
@@ -264,11 +265,11 @@ public class ARPlacementController : MonoBehaviour
         _spawnedUserInteractible.transform.position = _spawnedConnector.transform.position;
         _spawnedUserInteractible.transform.rotation = _spawnedConnector.transform.rotation;
         // Refresh Materials
-        // if (Application.platform == RuntimePlatform.WindowsEditor)
-        // {
-        //     Debug.Log("Running on windows editor");
-        //     StartCoroutine(RefreshMaterials());
-        // }
+        if (_isWindowsEditor)
+        {
+            Debug.Log("Running on windows editor");
+            StartCoroutine(RefreshMaterials());
+        }
         _spawnedConnector.SetActive(true);
     }
 
