@@ -20,6 +20,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9cffc05d972c6f140aeb580b7c00fae9
+    m_Address: Assets/Modules/Playground/Playground.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a15b0ed5cf7ff254b866e42ae16f55f4
     m_Address: Assets/Modules/Launcher/Launcher.unity
     m_ReadOnly: 0

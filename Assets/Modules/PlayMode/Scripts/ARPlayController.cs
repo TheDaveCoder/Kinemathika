@@ -73,12 +73,6 @@ public class ARPlayController : MonoBehaviour
     public void ExitModule()
     {
         _levelHandle.ExitAR();
-        _initConnector.SwitchToChannel.RaiseEvent(
-            new SwitchPayload(
-                "home",
-                "playmode"
-            )
-        );
     }
     private void SetQuestionUiValues()
     {

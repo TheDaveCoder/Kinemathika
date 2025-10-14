@@ -35,6 +35,7 @@ public class GameplaySystem : MonoBehaviour
                 _levelHandle.NextQuestion();
                 _arPlayController.NextQuestionState();
                 _arPlacementController.NextQuestionState();
+                _arPlayController.HandleOpenProbMenu();
             });
             return;
         }

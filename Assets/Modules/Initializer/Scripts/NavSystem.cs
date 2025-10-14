@@ -76,6 +76,15 @@ public class NavigationSystem : MonoBehaviour
         {
             cameraEventSystem.SetActive(true);
         }
+        if (payload.key == "playground" && payload.previousKey == "home")
+        {
+            cameraEventSystem.SetActive(false);
+
+        }
+        else if (payload.key == "home" && payload.previousKey == "playground")
+        {
+            cameraEventSystem.SetActive(true);
+        }
         loadingScreen.Show();
         StartCoroutine(SwitchSceneRoutine(payload));
     }

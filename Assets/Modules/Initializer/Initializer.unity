@@ -2130,6 +2130,13 @@ MonoBehaviour:
       m_SubObjectType: 
       m_SubObjectGUID: 
       m_EditorAssetChanged: 0
+  - key: playground
+    sceneReference:
+      m_AssetGUID: 9cffc05d972c6f140aeb580b7c00fae9
+      m_SubObjectName: 
+      m_SubObjectType: 
+      m_SubObjectGUID: 
+      m_EditorAssetChanged: 0
   cameraEventSystem: {fileID: 730225438}
 --- !u!1 &1115979689
 GameObject:

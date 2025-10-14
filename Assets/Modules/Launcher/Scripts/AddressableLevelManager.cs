@@ -9,6 +9,7 @@ public class AddressableLevelManager : MonoBehaviour
 {
     [SerializeField] private int _currentPlatformIndex;
     [SerializeField] private List<RemoteCatalogGroup> RemoteCatalogs;
+    [SerializeField] private List<string> PlaygroundLevelAddresses;
     [SerializeField] private InitConnector initConnector;
     private int _loadedCatalogs;
     void Start()
@@ -22,6 +23,7 @@ public class AddressableLevelManager : MonoBehaviour
         await LoadRemoteCatalogs();
         string currentConcept = PlayerPrefs.GetString("current-concept");
         await CheckDownloadedLevels(currentConcept);
+        await CheckDownloadedPg();
         initConnector.NavigateToChannel.RaiseEvent("home");
     }
 
@@ -100,6 +102,48 @@ public class AddressableLevelManager : MonoBehaviour
         }
     }
 
+    private async Task CheckDownloadedPg()
+    {
+        foreach (var level in PlaygroundLevelAddresses)
+        {
+            var checkDownloadOp = Addressables.GetDownloadSizeAsync(level);
+            await checkDownloadOp.Task;
+            if (checkDownloadOp.Status == AsyncOperationStatus.Succeeded)
+            {
+                if (checkDownloadOp.Result > 0)
+                {
+                    // Asset not downloaded, downloading
+                    var hasInternet = await InternetConnectionTester.HasInternetAsync();
+                    if (hasInternet)
+                    {
+                        var downloadHandle = Addressables.DownloadDependenciesAsync(level);
+                        await downloadHandle.Task;
+
+                        if (downloadHandle.Status == AsyncOperationStatus.Succeeded)
+                        {
+                            Debug.Log($"Downloaded asset for level {level}");
+                        }
+                        else
+                        {
+                            Debug.LogWarning($"Failed to download asset for level {level}");
+                        }
+
+                        Addressables.Release(downloadHandle);
+                    }
+                }
+                else
+                {
+                    Debug.Log($"Asset for level {level} already downloaded");
+                }
+            }
+            else
+            {
+                Debug.LogWarning($"Failed to check download size for {level}");
+            }
+            Addressables.Release(checkDownloadOp);
+        }
+    }
+
     private async Task<List<AvailableLevel>> GetCachedLevels()
     {
         TaskCompletionSource<List<AvailableLevel>> tcs = new TaskCompletionSource<List<AvailableLevel>>();
@@ -115,6 +159,7 @@ public class AddressableLevelManager : MonoBehaviour
     private async void InitializeLevels(DownloadNewConceptPl downloadNewConceptPl)
     {
         await CheckDownloadedLevels(downloadNewConceptPl.NewConceptId);
+        await CheckDownloadedPg();
         downloadNewConceptPl.OnResponse.Invoke();
     }
 }

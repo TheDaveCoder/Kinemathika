@@ -17,4 +17,4 @@ MonoBehaviour:
   logRuntimePath: 0
   encryptionMethod: 1
   aesKey: RI5dI1ecRhcyjA+1hAa3GcxoQ+fLxsZXBLyyXpcGwdk=
-  multithreadMode: 2
+  multithreadMode: 0
