@@ -1,8 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.XR.ARFoundation;
 public class LevelHandle : MonoBehaviour
 {
+
+    [Header("AR Managers")]
+    [SerializeField] private ARPlaneManager _planeManager;
+    [SerializeField] private ARSession _arSession;
     [SerializeField] private InitConnector _initConnector;
     [SerializeField] private LevelAssetHandle _levelAssetHandle;
     [SerializeField] private GameObject NextProcess;
@@ -42,6 +47,27 @@ public class LevelHandle : MonoBehaviour
     private void ExitPlayMode()
     {
         _initConnector.SwitchToChannel.RaiseEvent(new SwitchPayload("home", "playmode"));
+    }
+
+    public void ExitAR()
+    {
+        // Disable plane detection
+        if (_planeManager != null)
+        {
+            _planeManager.enabled = false;
+
+            // Destroy all spawned planes
+            foreach (var plane in _planeManager.trackables)
+            {
+                Destroy(plane.gameObject);
+            }
+        }
+
+        // Reset AR Session
+        if (_arSession != null)
+        {
+            _arSession.Reset();
+        }
     }
 
     public class QuestionInfo

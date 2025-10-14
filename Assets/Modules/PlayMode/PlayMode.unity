@@ -6708,6 +6708,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _initConnector: {fileID: 382311705}
+  _levelHandle: {fileID: 2046026286}
   _questionCompletePanel: {fileID: 80193213}
   _problemCompletePanel: {fileID: 1856591144}
   _successMessage: {fileID: 1753661169}
@@ -7656,6 +7657,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9e94ceeeffddd54480040faaf8e64dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _planeManager: {fileID: 815147262}
+  _arSession: {fileID: 806384614}
   _initConnector: {fileID: 382311705}
   _levelAssetHandle: {fileID: 913241127}
   NextProcess: {fileID: 1632475713}
@@ -8666,6 +8669,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4d62cdfa4138cb4895292a040c02dab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _isWindowsEditor: 0
   _levelHandle: {fileID: 2046026286}
   guideScanGO: {fileID: 6348316283299587993}
   guidePlaceGO: {fileID: 2037133900395277908}

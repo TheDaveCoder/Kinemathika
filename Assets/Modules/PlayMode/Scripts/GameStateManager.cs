@@ -9,6 +9,7 @@ using TMPro;
 public class GameStateManager : MonoBehaviour
 {
     [SerializeField] private InitConnector _initConnector;
+    [SerializeField] private LevelHandle _levelHandle;
     [SerializeField] private GameObject _questionCompletePanel;
     [SerializeField] private GameObject _problemCompletePanel;
     [SerializeField] private TMP_Text _successMessage;
@@ -144,6 +145,7 @@ public class GameStateManager : MonoBehaviour
     {
         PlayerPrefs.SetString("current_problem_id", "");
         PlayerPrefs.Save();
+        _levelHandle.ExitAR();
         _initConnector.SwitchToChannel.RaiseEvent(
             new SwitchPayload("home", "playmode")
         );

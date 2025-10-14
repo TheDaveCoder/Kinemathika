@@ -8,8 +8,8 @@ public class Launcher : MonoBehaviour
 
     void Awake()
     {
+        Application.targetFrameRate = 30;
         QualitySettings.vSyncCount = 0;
-        Application.targetFrameRate = 60;
     }
 
     async void OnEnable()
