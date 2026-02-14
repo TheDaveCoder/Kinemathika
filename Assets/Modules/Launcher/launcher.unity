@@ -167,17 +167,23 @@ MonoBehaviour:
   RemoteCatalogs:
   - platform: windows
     remoteCatalogs:
+    - CatalogName: Part A
+      CatalogPath: https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartA/catalog_PartA_0.1.0.bin
     - CatalogName: Part B
       CatalogPath: https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartB/catalog_PartB_0.1.0.bin
     - CatalogName: Part C
       CatalogPath: https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartC/catalog_PartC_0.1.0.bin
   - platform: android
     remoteCatalogs:
+    - CatalogName: Part A
+      CatalogPath: https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartA_Android/catalog_PartA_Android_0.1.0.bin
     - CatalogName: Part B
       CatalogPath: https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartB_Android/catalog_PartB_Android_0.1.0.bin
     - CatalogName: Part C
       CatalogPath: https://bsehwjfbrzvkocrzpxhj.supabase.co/storage/v1/object/public/PartC_Android/catalog_PartC_Android_0.1.0.bin
   PlaygroundLevelAddresses:
+  - Playground/C101
+  - Playground/C102
   - Playground/C103
   initConnector: {fileID: 993054968}
 --- !u!1 &887684666

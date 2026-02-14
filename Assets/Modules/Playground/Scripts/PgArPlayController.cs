@@ -14,20 +14,62 @@ public class PgArPlayController : MonoBehaviour
     [Header("Asset References")]
     [SerializeField] private ArControlModeChannel _arCmChannel;
     [SerializeField] private ArPlayModeChannel _arPmChannel;
-    [SerializeField] private PlayingEventChannelSO_Playground _playingEventChannel;
     [Header("Canvas References")]
-    [SerializeField] private GameObject _uiControls;
+    [SerializeField] private GameObject _simulationControls;
     [SerializeField] private GameObject _menuModal;
     [SerializeField] private GameObject _problemMenu;
     [SerializeField] private GameObject _invalidAnswerModal;
-    [Header("Question References")]
-    [SerializeField] private TMP_InputField _initialVelocity;
-    [SerializeField] private TMP_InputField _acceleration;
-    [SerializeField] private TMP_InputField _duration;
+    [Header("Input Groups")]
+    [SerializeField] private List<InputGroup> _inputGroups;
+    private Dictionary<string, GameObject> _inputGroupDict = new Dictionary<string, GameObject>();
+    private string _playgroundId;
+    private void Awake()
+    {
+        // Setup model connector dictionary
+        foreach (var group in _inputGroups)
+        {
+            if (!_inputGroupDict.ContainsKey(group.PlaygroundId))
+            {
+                _inputGroupDict.Add(group.PlaygroundId, group.InputGroupPrefab);
+            }
+        }
+    }
 
     private void OnEnable()
     {
         _arPmChannel.OnEventRaised += HandlePlayController;
+        // Setup proper input group
+        _playgroundId = PlayerPrefs.GetString("playground-id-playing");
+        if (_inputGroupDict.ContainsKey(_playgroundId))
+        {
+            var gameObjectCopy = Instantiate(_inputGroupDict[_playgroundId], _problemMenu.transform);
+            var rectTransform = gameObjectCopy.GetComponent<RectTransform>();
+            rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            rectTransform.anchorMin = Vector2.zero;
+            rectTransform.anchorMax = Vector2.one;
+            rectTransform.anchoredPosition = Vector2.zero;
+            rectTransform.sizeDelta = Vector2.zero;
+            rectTransform.offsetMin = Vector2.zero;
+            rectTransform.offsetMax = Vector2.zero;
+
+            if (_playgroundId == "Playground/C101")
+            {
+                gameObjectCopy.GetComponent<ProblemMenuDd>().SimulationController = this;
+            }
+            else if (_playgroundId == "Playground/C102")
+            {
+                gameObjectCopy.GetComponent<ProblemMenuSv>().SimulationController = this;
+            }
+            else if (_playgroundId == "Playground/C103")
+            {
+                gameObjectCopy.GetComponent<ProblemMenuAc>().SimulationController = this;
+            }
+        }
+        else
+        {
+            Debug.LogWarning($"AR Simulation Controller: No model connector found for playground ID: {_playgroundId}.");
+            ExitModule();
+        }
     }
 
     private void OnDestroy()
@@ -37,7 +79,7 @@ public class PgArPlayController : MonoBehaviour
 
     private void HandlePlayController()
     {
-        _uiControls.SetActive(true);
+        _simulationControls.SetActive(true);
         Debug.Log("Play Controller: Currently in play mode!");
     }
 
@@ -65,7 +107,7 @@ public class PgArPlayController : MonoBehaviour
     public void HandleArAdjust()
     {
         HandleCloseMenu();
-        _uiControls.SetActive(false);
+        _simulationControls.SetActive(false);
         _arCmChannel.RaiseEvent();
     }
 
@@ -98,55 +140,22 @@ public class PgArPlayController : MonoBehaviour
     {
         _invalidAnswerModal.SetActive(false);
     }
-    private void InvalidInput(string inputName)
+    public void InvalidInput(string inputName)
     {
         Debug.Log($"Simulation Controller: Invalid input for {inputName}");
         HandleCloseProbMenu();
         _invalidAnswerModal.SetActive(true);
-    }
-    // Handle Play
-    public void HandlePlay()
-    {
-        if (!float.TryParse(_initialVelocity.text.Trim(), out float inputVelocity))
-        {
-            InvalidInput("Initial Velocity");
-            return;
-        }
-        if (!float.TryParse(_acceleration.text, out float inputAcceleration))
-        {
-            InvalidInput("Acceleration");
-            return;
-        }
-        if (!float.TryParse(_duration.text, out float inputDuration))
-        {
-            InvalidInput("Duration");
-            return;
-        }
-        // Reset Models
-        PlaygroundInputData pgInputPayload = new PlaygroundInputData
-        {
-            velocity = inputVelocity,
-            acceleration = inputAcceleration,
-            time = inputDuration
-        };
-        HandleReset();
-        StartCoroutine(DelayPlay(() =>
-        {
-            // Raise events
-            _playingEventChannel.RaiseEvent(pgInputPayload);
-            HandleCloseProbMenu();
-
-        }));
     }
     // Handle Reset
     public void HandleReset()
     {
         _arPlacementController.ResetModel();
     }
+}
 
-    private IEnumerator DelayPlay(Action action = null)
-    {
-        yield return new WaitForSeconds(0.25f);
-        action?.Invoke();
-    }
+[System.Serializable]
+public class InputGroup
+{
+    public string PlaygroundId;
+    public GameObject InputGroupPrefab;
 }

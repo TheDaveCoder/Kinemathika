@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 8106211859979535995}
   - component: {fileID: 7675579308505132465}
   m_Layer: 0
-  m_Name: PgConnector
+  m_Name: AcConnector
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

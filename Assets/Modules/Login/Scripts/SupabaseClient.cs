@@ -6,11 +6,19 @@ using UnityEngine;
 
 public class SupabaseAuth
 {
-    private readonly string _baseUrl = "https://bsehwjfbrzvkocrzpxhj.supabase.co";
-    private readonly string _apiKey = "sb_publishable_Z2GrxubaJbPJas0wvnqJGg_geZYApxV";
+    private readonly string _baseUrl;
+    private readonly string _apiKey;
+
+    public SupabaseAuth()
+    {
+        _baseUrl = SupabaseConfig.BaseUrl;
+        _apiKey = SupabaseConfig.ApiKey;
+    }
 
     public async Task<AuthResult> SignInAsync(string email, string password)
     {
+        Debug.Log($"Base url: {_baseUrl}");
+        Debug.Log($"Base url: {_apiKey}");
         string url = $"{_baseUrl}/auth/v1/token?grant_type=password";
         var signInData = new LoginRequest { email = email, password = password };
         string json = JsonConvert.SerializeObject(signInData);
