@@ -30,8 +30,14 @@ public class SupabaseDbException : Exception
 // ----------------------------
 public class SupabaseDb
 {
-    private readonly string _baseUrl = "https://bsehwjfbrzvkocrzpxhj.supabase.co";
-    private readonly string _apiKey = "sb_publishable_Z2GrxubaJbPJas0wvnqJGg_geZYApxV";
+    private readonly string _baseUrl;
+    private readonly string _apiKey;
+
+    public SupabaseDb()
+    {
+        _baseUrl = SupabaseConfig.BaseUrl;
+        _apiKey = SupabaseConfig.ApiKey;
+    }
 
     private SupabaseDbException BuildException(UnityWebRequest req)
     {
