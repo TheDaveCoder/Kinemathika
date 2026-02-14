@@ -7,14 +7,15 @@ using System;
 
 public class PgArPlacementController : MonoBehaviour
 {
+    [SerializeField] private InitConnector _initConnector;
     [SerializeField] private PlaygroundHandle _playgroundHandle;
     [Header("UI References")]
     [SerializeField] private GameObject guideScanGO;
     [SerializeField] private GameObject guidePlaceGO;
     [SerializeField] private GameObject guideWallPlaceGO;
     [SerializeField] private GameObject ARPlacementControlsGO;
-    [SerializeField] private GameObject ModelConnectorPF;
-
+    [Header("Model Interfaces")]
+    [SerializeField] private List<ModelInterfaceGroup> ModelConnectors;
     [Header("AR Managers")]
     [SerializeField] private ARPlaneManager PlaneManager;
     [SerializeField] private ARRaycastManager RaycastManager;
@@ -40,10 +41,33 @@ public class PgArPlacementController : MonoBehaviour
     private bool _spawnValid = false;
     private float _preferredRotation = 0f;
     private Vector2 _centerOfScreen;
-
+    private Dictionary<string, GameObject> _modelConnectorDict = new Dictionary<string, GameObject>();
+    private GameObject ModelConnectorPF;
+    private void Awake()
+    {
+        // Setup model connector dictionary
+        foreach (var group in ModelConnectors)
+        {
+            if (!_modelConnectorDict.ContainsKey(group.PlaygroundId))
+            {
+                _modelConnectorDict.Add(group.PlaygroundId, group.ModelInterfacePrefab);
+            }
+        }
+    }
     // Monobehavior Setup
     private void OnEnable()
     {
+        // Assign proper model connector
+        string playgroundId = PlayerPrefs.GetString("playground-id-playing");
+        if (_modelConnectorDict.ContainsKey(playgroundId))
+        {
+            ModelConnectorPF = _modelConnectorDict[playgroundId];
+        }
+        else
+        {
+            Debug.LogWarning($"ARPlacementController: No model connector found for playground ID: {playgroundId}.");
+            ErrorExit();
+        }
         // Channels
         ArCmChannel.OnEventRaised += EnableAdjustmentMode;
 
@@ -241,4 +265,22 @@ public class PgArPlacementController : MonoBehaviour
     {
         ARPlacementControlsGO.SetActive(state);
     }
+
+    private void ErrorExit()
+    {
+        PlayerPrefs.SetString("playground-id-playing", "");
+        PlayerPrefs.Save();
+        _initConnector.SwitchToChannel.RaiseEvent(
+            new SwitchPayload("home", "playground")
+        );
+        _initConnector.ModalOpenChannel.RaiseEvent(new ModalPayload("modal_info", "error", "Error loading playground model."));
+        return;
+    }
+}
+
+[System.Serializable]
+public class ModelInterfaceGroup
+{
+    public string PlaygroundId;
+    public GameObject ModelInterfacePrefab;
 }

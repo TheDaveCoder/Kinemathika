@@ -1,0 +1,222 @@
+<linker>
+  <assembly fullname="Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="AddressableLevelManager" preserve="all" />
+    <type fullname="AmDownloadConcept_ChannelSO" preserve="all" />
+    <type fullname="ArControlModeChannel" preserve="all" />
+    <type fullname="ARPlacementController" preserve="all" />
+    <type fullname="ARPlayController" preserve="all" />
+    <type fullname="ArPlayModeChannel" preserve="all" />
+    <type fullname="ButtonClick" preserve="all" />
+    <type fullname="ButtonClick_Secondary" preserve="all" />
+    <type fullname="ButtonClick_SecondaryPF" preserve="all" />
+    <type fullname="ButtonCloser" preserve="all" />
+    <type fullname="ConceptInitializer" preserve="all" />
+    <type fullname="ConceptModal" preserve="all" />
+    <type fullname="ConceptSwitcher" preserve="all" />
+    <type fullname="ConceptSwitcherBtn" preserve="all" />
+    <type fullname="ErrorEventChannelSO" preserve="all" />
+    <type fullname="FinishedEventChannelSO" preserve="all" />
+    <type fullname="FinishedEventChannelSO_Playground" preserve="all" />
+    <type fullname="ForgotPasswordService" preserve="all" />
+    <type fullname="GameplaySystem" preserve="all" />
+    <type fullname="GameStateManager" preserve="all" />
+    <type fullname="HomeNavSystem" preserve="all" />
+    <type fullname="InitConnector" preserve="all" />
+    <type fullname="LevelAssetHandle" preserve="all" />
+    <type fullname="LevelHandle" preserve="all" />
+    <type fullname="LevelManager" preserve="all" />
+    <type fullname="LoadEnder" preserve="all" />
+    <type fullname="LoadingEndChannelSO" preserve="all" />
+    <type fullname="LocalNav" preserve="all" />
+    <type fullname="LocalNavChannelSO" preserve="all" />
+    <type fullname="LoginServices" preserve="all" />
+    <type fullname="Logout" preserve="all" />
+    <type fullname="MainmenuRenderUi" preserve="all" />
+    <type fullname="ModalCloseChannelSO" preserve="all" />
+    <type fullname="ModalOpenChannelSO" preserve="all" />
+    <type fullname="ModelConnector" preserve="all" />
+    <type fullname="ModelInterfaceDd" preserve="all" />
+    <type fullname="ModelInterfaceSv" preserve="all" />
+    <type fullname="NavigateToChannelSO" preserve="all" />
+    <type fullname="Pg_Ac_ModelConnector" preserve="all" />
+    <type fullname="PgArPlacementController" preserve="all" />
+    <type fullname="PgArPlayController" preserve="all" />
+    <type fullname="PgManager" preserve="all" />
+    <type fullname="PlayButtonChannelSO" preserve="all" />
+    <type fullname="PlaygroundAssetHandle" preserve="all" />
+    <type fullname="PlaygroundHandle" preserve="all" />
+    <type fullname="PlayingEventChannelSO" preserve="all" />
+    <type fullname="PlayingEventChannelSO_Playground" preserve="all" />
+    <type fullname="PlayingEventDdChannelSO" preserve="all" />
+    <type fullname="PlayingEventSvChannelSO" preserve="all" />
+    <type fullname="PlayManager" preserve="all" />
+    <type fullname="PlaySoundChannelSO" preserve="all" />
+    <type fullname="ProblemButton" preserve="all" />
+    <type fullname="ProblemMenuAc" preserve="all" />
+    <type fullname="ProblemMenuDd" preserve="all" />
+    <type fullname="ProblemMenuSv" preserve="all" />
+    <type fullname="ProcessSequence" preserve="all" />
+    <type fullname="ProfileModal" preserve="all" />
+    <type fullname="ProfileRenderUi" preserve="all" />
+    <type fullname="RequestDataAvailLevels_ChannelSO" preserve="all" />
+    <type fullname="RequestDataCachedProbs_ChannelSO" preserve="all" />
+    <type fullname="RequestDataTime_ChannelSO" preserve="all" />
+    <type fullname="RequestDataUserId_ChannelSO" preserve="all" />
+    <type fullname="RequestDataUserProg_ChannelSO" preserve="all" />
+    <type fullname="RequestSaveChannelSO" preserve="all" />
+    <type fullname="ResetAppChannelSO" preserve="all" />
+    <type fullname="SampleDbAccess" preserve="all" />
+    <type fullname="ScreenSwitcher" preserve="all" />
+    <type fullname="SwitchToChannelSO" preserve="all" />
+    <type fullname="UserDataManager" preserve="all" />
+    <type fullname="WorksheetId" preserve="all" />
+    <type fullname="InputGroup" preserve="nothing" serialized="true" />
+    <type fullname="ModelInterfaceGroup" preserve="nothing" serialized="true" />
+    <type fullname="RemoteCatalog" preserve="nothing" serialized="true" />
+    <type fullname="RemoteCatalogGroup" preserve="nothing" serialized="true" />
+    <type fullname="ButtonPrefab" preserve="nothing" serialized="true" />
+    <type fullname="ConceptImage" preserve="nothing" serialized="true" />
+    <type fullname="ProgressEntry" preserve="nothing" serialized="true" />
+    <type fullname="ProgressPayload" preserve="nothing" serialized="true" />
+    <type fullname="ScreenReferenceEntry" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="ESave, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Esper.ESave.ESaveInitializer" preserve="all" />
+  </assembly>
+  <assembly fullname="Unity.Addressables, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
+    <type fullname="UnityEngine.AddressableAssets.Addressables" preserve="all" />
+    <type fullname="UnityEngine.AddressableAssets.AssetReferenceT`1" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Unity.InputSystem, Version=1.14.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.InputSystem.InputActionAsset" preserve="all" />
+    <type fullname="UnityEngine.InputSystem.InputActionReference" preserve="all" />
+    <type fullname="UnityEngine.InputSystem.UI.InputSystemUIInputModule" preserve="all" />
+    <type fullname="UnityEngine.InputSystem.XR.TrackedPoseDriver" preserve="all" />
+    <type fullname="UnityEngine.InputSystem.InputAction" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.InputSystem.InputActionProperty" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.InputSystem.InputBinding" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.InputSystem.InputActionMap" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.InputSystem.InputControlScheme" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.InputSystem.InputControlScheme/DeviceRequirement" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Unity.RenderPipelines.Universal.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.Rendering.Universal.UniversalAdditionalCameraData" preserve="all" />
+    <type fullname="UnityEngine.Rendering.Universal.UniversalAdditionalLightData" preserve="all" />
+    <type fullname="UnityEngine.Rendering.Universal.TemporalAA/Settings" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.BundledAssetProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.InstanceProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.SceneProvider" preserve="all" />
+  </assembly>
+  <assembly fullname="Unity.TextMeshPro, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="TMPro.TextMeshProUGUI" preserve="all" />
+    <type fullname="TMPro.TMP_Dropdown" preserve="all" />
+    <type fullname="TMPro.TMP_FontAsset" preserve="all" />
+    <type fullname="TMPro.TMP_InputField" preserve="all" />
+    <type fullname="TMPro.FaceInfo_Legacy" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.FontAssetCreationSettings" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.KerningTable" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_Character" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_FontFeatureTable" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_FontWeightPair" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_InputField/OnChangeEvent" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_InputField/SelectionEvent" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_InputField/SubmitEvent" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_InputField/TextSelectionEvent" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_InputField/TouchScreenKeyboardEvent" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.VertexGradient" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_Dropdown/DropdownEvent" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_Dropdown/OptionData" preserve="nothing" serialized="true" />
+    <type fullname="TMPro.TMP_Dropdown/OptionDataList" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Unity.XR.ARFoundation, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.XR.ARFoundation.ARAnchorManager" preserve="all" />
+    <type fullname="UnityEngine.XR.ARFoundation.ARCameraBackground" preserve="all" />
+    <type fullname="UnityEngine.XR.ARFoundation.ARCameraManager" preserve="all" />
+    <type fullname="UnityEngine.XR.ARFoundation.ARInputManager" preserve="all" />
+    <type fullname="UnityEngine.XR.ARFoundation.ARPlane" preserve="all" />
+    <type fullname="UnityEngine.XR.ARFoundation.ARPlaneManager" preserve="all" />
+    <type fullname="UnityEngine.XR.ARFoundation.ARPlaneMeshVisualizer" preserve="all" />
+    <type fullname="UnityEngine.XR.ARFoundation.ARRaycastManager" preserve="all" />
+    <type fullname="UnityEngine.XR.ARFoundation.ARSession" preserve="all" />
+    <type fullname="UnityEngine.XR.ARFoundation.ARTrackablesChangedEventArgs`1" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Unity.XR.CoreUtils, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="Unity.XR.CoreUtils.XROrigin" preserve="all" />
+  </assembly>
+  <assembly fullname="Unity.XR.Interaction.Toolkit, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.XR.Interaction.Toolkit.Inputs.InputActionManager" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.AudioModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.AudioListener" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.Camera" preserve="all" />
+    <type fullname="UnityEngine.Cubemap" preserve="all" />
+    <type fullname="UnityEngine.GameObject" preserve="all" />
+    <type fullname="UnityEngine.Light" preserve="all" />
+    <type fullname="UnityEngine.LightmapSettings" preserve="all" />
+    <type fullname="UnityEngine.LineRenderer" preserve="all" />
+    <type fullname="UnityEngine.Material" preserve="all" />
+    <type fullname="UnityEngine.MeshFilter" preserve="all" />
+    <type fullname="UnityEngine.MeshRenderer" preserve="all" />
+    <type fullname="UnityEngine.Object" preserve="all" />
+    <type fullname="UnityEngine.RectTransform" preserve="all" />
+    <type fullname="UnityEngine.RenderSettings" preserve="all" />
+    <type fullname="UnityEngine.Shader" preserve="all" />
+    <type fullname="UnityEngine.Sprite" preserve="all" />
+    <type fullname="UnityEngine.Texture2D" preserve="all" />
+    <type fullname="UnityEngine.Transform" preserve="all" />
+    <type fullname="UnityEngine.Events.ArgumentCache" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Events.PersistentCallGroup" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Events.PersistentListenerMode" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.RectOffset" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Events.UnityEvent`1" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="UnityEngine.PhysicsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.MeshCollider" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.TextRenderingModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.Font" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.UI, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.EventSystems.EventSystem" preserve="all" />
+    <type fullname="UnityEngine.UI.Button" preserve="all" />
+    <type fullname="UnityEngine.UI.CanvasScaler" preserve="all" />
+    <type fullname="UnityEngine.UI.ContentSizeFitter" preserve="all" />
+    <type fullname="UnityEngine.UI.GraphicRaycaster" preserve="all" />
+    <type fullname="UnityEngine.UI.HorizontalLayoutGroup" preserve="all" />
+    <type fullname="UnityEngine.UI.Image" preserve="all" />
+    <type fullname="UnityEngine.UI.LayoutElement" preserve="all" />
+    <type fullname="UnityEngine.UI.Mask" preserve="all" />
+    <type fullname="UnityEngine.UI.RectMask2D" preserve="all" />
+    <type fullname="UnityEngine.UI.Scrollbar" preserve="all" />
+    <type fullname="UnityEngine.UI.ScrollRect" preserve="all" />
+    <type fullname="UnityEngine.UI.Toggle" preserve="all" />
+    <type fullname="UnityEngine.UI.VerticalLayoutGroup" preserve="all" />
+    <type fullname="UnityEngine.UI.AnimationTriggers" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.Button/ButtonClickedEvent" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.ColorBlock" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.MaskableGraphic/CullStateChangedEvent" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.Navigation" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.SpriteState" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.ScrollRect/ScrollRectEvent" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.Scrollbar/ScrollEvent" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.UI.Toggle/ToggleEvent" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="UnityEngine.UIModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.Canvas" preserve="all" />
+    <type fullname="UnityEngine.CanvasRenderer" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.TextCoreFontEngineModule">
+    <type fullname="UnityEngine.TextCore.FaceInfo" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.TextCore.Glyph" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.TextCore.GlyphMetrics" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.TextCore.GlyphRect" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.TextCore.LowLevel.GlyphAdjustmentRecord" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.TextCore.LowLevel.GlyphPairAdjustmentRecord" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.TextCore.LowLevel.GlyphValueRecord" preserve="nothing" serialized="true" />
+  </assembly>
+</linker>
